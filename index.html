@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Schedule</title>
 
-  <!-- iPhone PWA 全螢幕與主畫面設定 -->
+  <!-- iOS PWA 全螢幕與主畫面設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daily Schedule" />
@@ -13,1730 +13,2247 @@
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts 圓潤柔和字體作即時預覽後備 -->
+  <!-- 圓潤備用字體（未上傳 font.ttf 前即時預覽） -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <style>
-    /* 貓啃什錦黑 繁中版：自動載入 GitHub 同目錄下的字體檔 */
+    /* 貓啃什錦黑 繁中版（需將字體檔命名為 font.ttf 放於同層目錄） */
     @font-face {
       font-family: 'MaokenAssortedSansTC';
-      src:
-        url('./font.ttf') format('truetype'),
-        url('./MaokenAssortedSansTC.ttf') format('truetype'),
-        url('./font.woff2') format('woff2');
+      src: url('font.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
       font-display: swap;
     }
 
     :root {
-      --bg-ivory: #FAF8EF;
-      --bg-popcorn: #F9F4DF;
-      --bg-lemon: #F4EBC1;
-      --accent-butter: #F7DE9C;
-      --accent-caramel: #D9AE6C;
-      --accent-caramel-hover: #C69955;
-      --border-sand: #E7D9BD;
-      --card-surface: #FFFDF8;
-      --text-primary: #5A4934;
-      --text-secondary: #85725A;
+      --ivory: #FAF8EF;
+      --popcorn: #F9F4DF;
+      --lemon: #F4EBC1;
+      --butter: #F7DE9C;
+      --caramel: #D9AE6C;
+      --sand: #E7D9BD;
+      --ink: #4A3728;
+      --muted: #7D6452;
     }
 
-    body, button, input, textarea, select {
-      font-family: 'MaokenAssortedSansTC', 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
     }
 
     body {
-      background-color: var(--bg-ivory);
-      color: var(--text-primary);
+      font-family: 'MaokenAssortedSansTC', 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--ivory);
+      color: var(--ink);
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
-      padding-left: env(safe-area-inset-left);
-      padding-right: env(safe-area-inset-right);
-      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
     }
 
-    /* 暖白卡片基礎樣式 */
     .journal-card {
-      background-color: var(--card-surface);
-      border: 1px solid var(--border-sand);
-      box-shadow: 0 8px 24px -12px rgba(90, 73, 52, 0.12);
+      background-color: var(--popcorn);
+      border: 1.5px solid var(--sand);
+      box-shadow: 0 3px 10px rgba(74, 55, 40, 0.05);
     }
 
-    /* 每日打氣便利貼（Lemon Cream + Butter Yellow 膠紙） */
     .sticky-note {
-      background: linear-gradient(180deg, #F4EBC1 0%, #F7F0CF 100%);
-      border: 1px solid #E7D9BD;
-      box-shadow: 0 10px 22px -12px rgba(90, 73, 52, 0.22), 0 2px 6px rgba(90, 73, 52, 0.05);
+      background-color: var(--popcorn);
+      border: 1.5px solid var(--sand);
       position: relative;
-      transform: rotate(-0.25deg);
+      box-shadow: 0 4px 12px rgba(74, 55, 40, 0.06);
     }
+
     .sticky-tape {
       position: absolute;
-      top: -10px;
+      top: -9px;
       left: 50%;
-      transform: translateX(-50%) rotate(1.4deg);
-      width: 84px;
-      height: 20px;
-      background: rgba(247, 222, 156, 0.85);
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 68px;
+      height: 18px;
+      background-color: rgba(247, 222, 156, 0.85);
       border: 1px solid rgba(217, 174, 108, 0.45);
       border-radius: 4px;
-      pointer-events: none;
     }
 
-    /* 班別柔和暖色系標籤 */
-    .shift-A { background-color: #F7DE9C; color: #5A4934; border-color: #D9AE6C; }
-    .shift-P { background-color: #F4EBC1; color: #5A4934; border-color: #E7D9BD; }
-    .shift-N { background-color: #E7D9BD; color: #4A3928; border-color: #D9AE6C; }
-    .shift-O { background-color: #EEF2E6; color: #4F6346; border-color: #CEDAC2; }
-
-    /* 捲軸美化 */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #E7D9BD; border-radius: 9999px; }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .btn-primary {
+      background-color: var(--caramel);
+      color: #FFFFFF;
+      border: 1px solid #C69853;
     }
-    .animate-pop {
-      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-soft {
+      background-color: var(--lemon);
+      color: var(--ink);
+      border: 1px solid var(--sand);
+    }
+
+    .nav-bar {
+      background-color: rgba(250, 248, 239, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--sand);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn.active {
+      background-color: var(--butter);
+      color: var(--ink);
+      font-weight: 700;
+      border: 1px solid var(--caramel);
+    }
+
+    /* 班別色票 */
+    .shift-A { background-color: #F7DE9C; color: #4A3728; border-color: #D9AE6C; }
+    .shift-P { background-color: #F4EBC1; color: #4A3728; border-color: #D9AE6C; }
+    .shift-N { background-color: #E7D9BD; color: #4A3728; border-color: #B9986B; }
+    .shift-O { background-color: #FAF8EF; color: #5C4634; border-color: #D9AE6C; }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 999px; }
+
+    /* 預測經期虛線框 */
+    .predicted-period {
+      border: 1.5px dashed #E08A9B !important;
+      background-color: rgba(255, 228, 234, 0.45) !important;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-[#F7DE9C] selection:text-[#5A4934]">
+<body class="min-h-screen antialiased">
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-4">
+  <!-- Toast 訊息提示 -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] px-4 py-2.5 rounded-2xl bg-[#4A3728] text-[#FAF8EF] text-xs font-bold shadow-lg transition-all"></div>
 
-    <!-- 1. 頂部標題與導覽區（Popcorn 柔和底色） -->
-    <header class="rounded-3xl bg-[#F9F4DF] border border-[#E7D9BD] p-3.5 sm:p-4 space-y-3.5 shadow-xs">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- App 標題與統計 -->
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-[#D9AE6C] border border-[#C69955] flex items-center justify-center text-xl shadow-xs shrink-0">
-            🐱
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#5A4934] flex items-center gap-1">
-                <span>Daily Schedule</span>
-                <span class="text-sm text-[#D9AE6C]">✨</span>
-              </h1>
-              <span id="statsBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF8EF] text-[#85725A] border border-[#E7D9BD]">
-                已記錄 0 天・共 0 項行程
-              </span>
-            </div>
-          </div>
-        </div>
+  <!-- 主容器 -->
+  <main class="max-w-2xl mx-auto px-3 sm:px-5 pt-3 space-y-3.5">
 
-        <!-- 右上動作按鈕：雲端同步 & 設定 -->
-        <div class="flex items-center gap-2">
-          <button id="syncQuickBtn" type="button" class="min-h-[40px] px-3.5 py-1.5 rounded-2xl bg-[#FFFDF8] border border-[#E7D9BD] text-xs font-bold text-[#5A4934] hover:bg-[#F4EBC1] active:scale-95 transition flex items-center gap-1.5">
-            <span id="syncQuickIcon">☁️</span>
-            <span id="syncQuickText">同步</span>
-            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-[#E7D9BD]"></span>
-          </button>
-          <button id="openSettingsModalBtn" type="button" class="min-h-[40px] px-3.5 py-1.5 rounded-2xl bg-[#FFFDF8] border border-[#E7D9BD] text-xs font-bold text-[#5A4934] hover:bg-[#F4EBC1] active:scale-95 transition flex items-center gap-1.5">
-            <span>⚙️</span><span>設定</span>
-          </button>
-        </div>
-      </div>
+    <!-- ==================== TAB 1: 今日 ==================== -->
+    <section id="tab-today" class="tab-panel space-y-3.5">
 
-      <!-- 主功能分頁列（Caramel / Sand / Popcorn） -->
-      <nav class="grid grid-cols-3 gap-2 bg-[#FAF8EF] p-1.5 rounded-2xl border border-[#E7D9BD]">
-        <button type="button" data-tab="schedule" class="main-tab-btn min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition bg-[#D9AE6C] text-[#4A3928] shadow-2xs">
-          📅 今日行程
-        </button>
-        <button type="button" data-tab="shifts" class="main-tab-btn min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition text-[#85725A] hover:bg-[#F4EBC1]/70">
-          📋 班表設定
-        </button>
-        <button type="button" data-tab="birthdays" class="main-tab-btn min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition text-[#85725A] hover:bg-[#F4EBC1]/70">
-          🎂 生日提醒
-        </button>
-      </nav>
-    </header>
-
-    <!-- ========================================== -->
-    <!-- 分頁 1：📅 今日行程                          -->
-    <!-- ========================================== -->
-    <main id="tab-schedule" class="space-y-4">
-
-      <!-- 日期切換導覽列 -->
-      <div class="journal-card rounded-2xl p-2 sm:p-2.5 space-y-2">
+      <!-- 頂部日期切換與班別列 -->
+      <div class="journal-card rounded-2xl p-3 sm:p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <button id="prevDayBtn" type="button" aria-label="前一天" class="min-w-[44px] min-h-[44px] rounded-xl text-xl font-bold text-[#85725A] hover:bg-[#F9F4DF] hover:text-[#5A4934] active:scale-95 transition flex items-center justify-center">
-            ‹
-          </button>
-
-          <div class="flex items-center justify-center gap-2 flex-wrap flex-1 min-w-0">
-            <div class="relative inline-flex items-center">
-              <button id="dateDisplayTrigger" type="button" class="min-h-[40px] px-3.5 py-1 rounded-xl bg-[#F9F4DF] hover:bg-[#F4EBC1] transition text-center border border-[#E7D9BD]">
-                <span id="currentDateText" class="text-sm sm:text-base font-bold text-[#5A4934]"></span>
-              </button>
-              <input id="hiddenDatePicker" type="date" aria-label="選擇日期" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+          <button type="button" id="prevDayBtn" class="min-w-[40px] min-h-[40px] rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-base font-bold text-[#4A3728] active:scale-95">‹</button>
+          <div class="text-center flex-1 min-w-0">
+            <div id="todayDateLabel" class="text-base sm:text-lg font-bold text-[#4A3728] truncate"></div>
+            <div class="flex items-center justify-center flex-wrap gap-1.5 mt-1">
+              <span id="todayShiftBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border"></span>
+              <span id="todaySpecialTag" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F7DE9C] text-[#4A3728] border border-[#D9AE6C]"></span>
             </div>
-
-            <button id="todayBtn" type="button" class="min-h-[36px] px-3 rounded-xl text-xs font-bold bg-[#D9AE6C] text-[#4A3928] hover:bg-[#C69955] active:scale-95 transition shrink-0">
-              今天
-            </button>
-
-            <!-- 當日班別 Pill -->
-            <button id="headerShiftPill" type="button" class="hidden min-h-[34px] px-3 rounded-xl text-xs font-bold border active:scale-95 transition shrink-0"></button>
           </div>
-
-          <button id="nextDayBtn" type="button" aria-label="後一天" class="min-w-[44px] min-h-[44px] rounded-xl text-xl font-bold text-[#85725A] hover:bg-[#F9F4DF] hover:text-[#5A4934] active:scale-95 transition flex items-center justify-center">
-            ›
-          </button>
+          <button type="button" id="nextDayBtn" class="min-w-[40px] min-h-[40px] rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-base font-bold text-[#4A3728] active:scale-95">›</button>
         </div>
 
-        <!-- 當日生日提醒橫幅 -->
-        <div id="birthdayBanner" class="hidden rounded-xl bg-[#F7DE9C]/65 border border-[#D9AE6C] px-3.5 py-2 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-[#5A4934]">
-          <span>🎂</span>
-          <span id="birthdayBannerText"></span>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#E7D9BD]/70 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="goTodayBtn" class="min-h-[34px] px-3 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-xs font-bold text-[#7D6452] active:scale-95">回今天</button>
+            <button type="button" id="jumpRosterBtn" class="min-h-[34px] px-3 rounded-xl bg-[#F4EBC1] border border-[#E7D9BD] text-xs font-bold text-[#4A3728] active:scale-95">🗓️ 輸入更表</button>
+          </div>
+          <!-- 🥂 出街約會開關（僅保留在今日頁面） -->
+          <button type="button" id="outingToggleBtn" class="min-h-[34px] px-3 rounded-xl border text-xs font-bold transition active:scale-95 flex items-center gap-1.5">
+            <span>🥂 出街約會</span>
+            <span id="outingStateText" class="text-[10px] px-1.5 py-0.5 rounded-md">關</span>
+          </button>
         </div>
       </div>
 
-      <!-- 📌 今日打氣便利貼（Lemon Cream + Butter Yellow 膠紙） -->
-      <aside class="sticky-note rounded-2xl px-4 sm:px-6 pt-5 pb-4 mt-1">
+      <!-- 動態提醒橫幅（經期預測 / 生日） -->
+      <div id="alertBanners" class="space-y-2 hidden"></div>
+
+      <!-- 📌 今日打氣便利貼 -->
+      <div class="sticky-note rounded-2xl p-3.5 pt-4">
         <div class="sticky-tape"></div>
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs sm:text-sm font-bold text-[#5A4934]">📌 今日打氣便利貼</span>
-            <span id="quoteCategoryBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F7DE9C] text-[#5A4934] border border-[#E7D9BD]">
-              自律與堅持
-            </span>
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1 flex-1">
+            <div class="text-[11px] font-bold text-[#7D6452] tracking-wide">📌 今日打氣便利貼</div>
+            <p id="dailyQuoteText" class="text-sm leading-relaxed font-medium text-[#4A3728]"></p>
           </div>
-          <button id="shuffleQuoteBtn" type="button" class="min-h-[32px] px-3 py-1 rounded-xl text-xs font-bold bg-[#FAF8EF] text-[#5A4934] border border-[#E7D9BD] hover:bg-[#F7DE9C] active:scale-95 transition shrink-0">
-            🔀 換一句
-          </button>
+          <button type="button" id="shuffleQuoteBtn" class="shrink-0 min-h-[34px] px-2.5 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-xs font-bold text-[#7D6452] active:scale-95">🔀 換一句</button>
         </div>
-        <p id="dailyQuoteText" class="text-sm sm:text-base font-medium text-[#5A4934] leading-relaxed"></p>
-      </aside>
+      </div>
 
-      <!-- 雙欄響應式佈局：左隨手記、右今日行程 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-        <!-- 左欄：隨手記待辦事項 -->
-        <section class="lg:col-span-5 journal-card rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-[#5A4934] flex items-center gap-1.5">
-              <span>✏️</span><span>隨手記待辦事項</span>
-            </h2>
-            <span class="text-[11px] text-[#85725A]">支援多行貼上</span>
+      <!-- 🌙 分段睡眠時鐘（純二元判定） -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-[#4A3728]">🌙 睡眠時鐘</h2>
+            <span id="sleepStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
           </div>
+          <div class="flex items-center gap-2">
+            <span id="sleepTotalLabel" class="text-xs font-bold text-[#7D6452]">未輸入</span>
+            <button type="button" id="addSleepSegBtn" class="min-h-[30px] px-2.5 rounded-xl bg-[#F4EBC1] border border-[#E7D9BD] text-[11px] font-bold text-[#4A3728] active:scale-95">＋ 加補眠</button>
+          </div>
+        </div>
+        <div id="sleepSegmentsList" class="space-y-2"></div>
+      </div>
 
-          <div class="space-y-3">
-            <textarea
-              id="freeTextInput"
-              rows="2"
-              placeholder="隨手輸入：如「買牛奶」或「17/12 1500 瑜伽」"
-              class="w-full rounded-xl border border-[#E7D9BD] bg-[#F9F4DF]/70 px-3.5 py-2.5 text-sm text-[#5A4934] placeholder-[#85725A]/75 focus:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#D9AE6C]/50 focus:border-[#D9AE6C] transition resize-none"
-            ></textarea>
+      <!-- 🩸 月經紀錄 -->
+      <div class="journal-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-sm font-bold text-[#4A3728]">🩸 月經紀錄</h2>
+          <div class="flex items-center gap-1.5" id="periodSelector">
+            <button type="button" data-flow="0" class="period-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">無</button>
+            <button type="button" data-flow="1" class="period-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">🩸 少</button>
+            <button type="button" data-flow="2" class="period-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">🩸🩸 中</button>
+            <button type="button" data-flow="3" class="period-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">🩸🩸🩸 多</button>
+          </div>
+        </div>
+      </div>
 
-            <!-- 重要程度選擇 -->
-            <div class="space-y-1.5">
-              <div class="text-xs font-bold text-[#85725A]">重要程度（高最前 → 中中間 → 低最後）</div>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-prio="high" class="prio-pill min-h-[42px] rounded-xl border border-[#E7D9BD] bg-[#F9F4DF] text-xs font-bold text-[#85725A] hover:bg-[#F4EBC1] active:scale-95 transition">
-                  🔴 高
-                </button>
-                <button type="button" data-prio="medium" class="prio-pill min-h-[42px] rounded-xl border-2 border-[#D9AE6C] bg-[#F7DE9C] text-xs font-bold text-[#4A3928] active:scale-95 transition">
-                  🟡 中
-                </button>
-                <button type="button" data-prio="low" class="prio-pill min-h-[42px] rounded-xl border border-[#E7D9BD] bg-[#F9F4DF] text-xs font-bold text-[#85725A] hover:bg-[#F4EBC1] active:scale-95 transition">
-                  🟢 低
-                </button>
-              </div>
+      <!-- 🎯 每日任務系統 -->
+      <div class="journal-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-sm sm:text-base font-bold text-[#4A3728]">🎯 每日任務系統</h2>
+          <span id="missedStreakBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+        </div>
+
+        <!-- 本週進度條（週日～週六） -->
+        <div class="grid grid-cols-2 gap-2.5 bg-[#FAF8EF] rounded-xl p-2.5 border border-[#E7D9BD]">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="text-[#7D6452]">📈 本週練圖</span>
+              <span id="weekTradingText" class="text-[#4A3728]">0 / 4</span>
             </div>
-
-            <button id="addTaskBtn" type="button" class="w-full min-h-[46px] rounded-xl bg-[#D9AE6C] hover:bg-[#C69955] active:scale-[0.99] text-[#4A3928] text-sm font-bold shadow-xs border border-[#C69955] transition flex items-center justify-center gap-1.5">
-              <span>＋ 新增</span>
-            </button>
-          </div>
-
-          <div class="rounded-xl bg-[#F9F4DF]/80 border border-[#E7D9BD] p-3 text-[11px] text-[#85725A] leading-relaxed space-y-1">
-            <div>💡 <strong>小提示：</strong></div>
-            <div>• 唔寫日期 → 自動歸入目前顯示日期。</div>
-            <div>• 寫日期（如 <span class="font-bold text-[#5A4934]">17/12</span>、<span class="font-bold text-[#5A4934]">12月17日</span>）→ 自動歸入該日。</div>
-            <div>• 有寫時間（如 <span class="font-bold text-[#5A4934]">1500</span>、<span class="font-bold text-[#5A4934]">15:00</span>）先會顯示時間標籤；唔寫絕不自動排時間。</div>
-          </div>
-        </section>
-
-        <!-- 右欄：今日行程 -->
-        <section class="lg:col-span-7 journal-card rounded-2xl p-4 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E7D9BD]">
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-lg sm:text-xl font-bold text-[#5A4934]">今日行程</h2>
-              <span id="pendingCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F4EBC1] text-[#5A4934] border border-[#E7D9BD]">
-                0 項待辦
-              </span>
+            <div class="w-full h-2 rounded-full bg-[#E7D9BD]/60 overflow-hidden">
+              <div id="weekTradingBar" class="h-full rounded-full bg-[#D9AE6C] transition-all" style="width:0%"></div>
             </div>
-            <span id="viewingDateShort" class="text-xs font-medium text-[#85725A]"></span>
           </div>
-
-          <!-- 行程清單 -->
-          <div id="taskListContainer" class="space-y-2.5"></div>
-        </section>
-      </div>
-    </main>
-
-    <!-- ========================================== -->
-    <!-- 分頁 2：📋 班表設定（互動點選月曆）           -->
-    <!-- ========================================== -->
-    <section id="tab-shifts" class="hidden journal-card rounded-2xl p-4 sm:p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-bold text-[#5A4934]">📋 班表設定</h2>
-        <span class="text-xs text-[#85725A]">點擊任何日期，直接選擇班別</span>
-      </div>
-
-      <!-- 點擊日期後直接選擇的 5 個大按鈕 -->
-      <div class="rounded-2xl bg-[#F9F4DF] border border-[#E7D9BD] p-3.5 sm:p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span id="shiftSelectedLabel" class="text-sm font-bold text-[#5A4934]"></span>
-          <button id="jumpToShiftDateBtn" type="button" class="min-h-[34px] px-3 rounded-xl bg-[#FFFDF8] border border-[#E7D9BD] text-xs font-bold text-[#5A4934] hover:bg-[#F7DE9C] active:scale-95 transition">
-            查看當日行程 →
-          </button>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="text-[#7D6452]">🏋️ 本週 Gym</span>
+              <span id="weekGymText" class="text-[#4A3728]">0 / 2</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#E7D9BD]/60 overflow-hidden">
+              <div id="weekGymBar" class="h-full rounded-full bg-[#4A3728] transition-all" style="width:0%"></div>
+            </div>
+          </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <button type="button" data-shift="A" class="shift-pick-btn min-h-[46px] rounded-xl border text-xs sm:text-sm font-bold shift-A active:scale-95 transition">A 早班</button>
-          <button type="button" data-shift="P" class="shift-pick-btn min-h-[46px] rounded-xl border text-xs sm:text-sm font-bold shift-P active:scale-95 transition">P 中班</button>
-          <button type="button" data-shift="N" class="shift-pick-btn min-h-[46px] rounded-xl border text-xs sm:text-sm font-bold shift-N active:scale-95 transition">N 夜班</button>
-          <button type="button" data-shift="O" class="shift-pick-btn min-h-[46px] rounded-xl border text-xs sm:text-sm font-bold shift-O active:scale-95 transition">O 休假</button>
-          <button type="button" data-shift="" class="shift-pick-btn col-span-2 sm:col-span-1 min-h-[46px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] text-[#85725A] text-xs sm:text-sm font-bold hover:bg-[#FAF8EF] active:scale-95 transition">清除</button>
+
+        <!-- 今日自動編排任務清單 -->
+        <div id="todayMissionList" class="space-y-2"></div>
+
+        <!-- 快速打卡按鈕（複盤 / 培訓片 / 瑜伽 / 閱讀 + 加練） -->
+        <div class="space-y-2 pt-2 border-t border-[#E7D9BD]/80">
+          <div id="videoOrderHint" class="hidden text-[11px] font-bold text-[#B85C38] bg-[#F7DE9C]/60 px-2.5 py-1.5 rounded-xl">
+            💡 順序提醒：培訓片不可取代標圖，今日記得先標圖再看片！
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-extra="satReview" class="extra-habit-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">🔍 複盤</button>
+            <button type="button" data-extra="video" class="extra-habit-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">🎬 培訓片</button>
+            <button type="button" data-extra="yoga" class="extra-habit-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">🧘 瑜伽</button>
+            <button type="button" data-extra="reading" class="extra-habit-btn min-h-[34px] px-2.5 rounded-xl border text-xs font-bold transition active:scale-95">📖 閱讀</button>
+            <button type="button" id="addBonusRawBtn" class="min-h-[34px] px-2.5 rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-xs font-bold text-[#7D6452] active:scale-95">➕ 加練生圖 45m</button>
+            <button type="button" id="addBonusDeadBtn" class="min-h-[34px] px-2.5 rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-xs font-bold text-[#7D6452] active:scale-95">➕ 加練死圖 45m</button>
+          </div>
+          <div id="bonusLoggedChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 45 分鐘專注鎖計時器 -->
+        <div class="bg-[#FAF8EF] rounded-xl p-3 border border-[#E7D9BD] flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <div id="timerModeLabel" class="text-[11px] font-bold text-[#7D6452]">⏱️ 45 分鐘專注鎖</div>
+            <div id="timerDisplay" class="text-xl font-bold text-[#4A3728] tabular-nums tracking-wider">45:00</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="timerStartBtn" class="min-h-[34px] px-3 rounded-xl btn-primary text-xs font-bold">開始</button>
+            <button type="button" id="timerPauseBtn" class="min-h-[34px] px-3 rounded-xl btn-soft text-xs font-bold">暫停</button>
+            <button type="button" id="timerResetBtn" class="min-h-[34px] px-3 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-xs font-bold text-[#7D6452]">重設</button>
+          </div>
         </div>
       </div>
 
-      <!-- 月曆切換 -->
-      <div class="flex items-center justify-between pt-1">
-        <button id="calPrevMonthBtn" type="button" class="min-h-[40px] px-3.5 rounded-xl border border-[#E7D9BD] bg-[#F9F4DF] text-[#5A4934] text-xs font-bold hover:bg-[#F4EBC1] active:scale-95 transition">‹ 上個月</button>
-        <span id="calMonthTitle" class="text-base font-bold text-[#5A4934]"></span>
-        <button id="calNextMonthBtn" type="button" class="min-h-[40px] px-3.5 rounded-xl border border-[#E7D9BD] bg-[#F9F4DF] text-[#5A4934] text-xs font-bold hover:bg-[#F4EBC1] active:scale-95 transition">下個月 ›</button>
-      </div>
-
-      <!-- 月曆格子 -->
-      <div>
-        <div class="grid grid-cols-7 text-center text-xs font-bold text-[#85725A] mb-2">
-          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+      <!-- ✍️ 隨手記 -->
+      <div class="journal-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <h2 class="text-sm font-bold text-[#4A3728]">✍️ 隨手記</h2>
+        <textarea id="quickTaskInput" rows="2" placeholder="輸入事項（支援多行）&#10;例：買牛奶 ／ 10/12 交水電費 ／ 17/12 1500 瑜伽" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2.5 text-sm text-[#4A3728] placeholder-[#7D6452]/60 focus:outline-none focus:border-[#D9AE6C]"></textarea>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5" id="prioritySelector">
+            <button type="button" data-prio="high" class="prio-btn min-h-[34px] px-3.5 rounded-xl border text-xs font-bold transition active:scale-95">高</button>
+            <button type="button" data-prio="medium" class="prio-btn min-h-[34px] px-3.5 rounded-xl border text-xs font-bold transition active:scale-95">中</button>
+            <button type="button" data-prio="low" class="prio-btn min-h-[34px] px-3.5 rounded-xl border text-xs font-bold transition active:scale-95">低</button>
+          </div>
+          <button type="button" id="addTaskBtn" class="min-h-[36px] px-5 rounded-xl btn-primary text-xs font-bold">加入</button>
         </div>
-        <div id="shiftCalendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
       </div>
 
-      <div class="text-[11px] text-[#85725A] text-center pt-1">
-        A 早班 07:00-15:30 ・ P 中班 14:45-23:15 ・ N 夜班 22:45-07:00 ・ O 休假
+      <!-- 📋 今日行程（含未完成自動跨日延續） -->
+      <div class="journal-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-bold text-[#4A3728]">📋 今日行程</h2>
+          <span id="todayTaskCount" class="text-xs font-bold text-[#7D6452]">0 項</span>
+        </div>
+        <div id="todayTasksList" class="space-y-2"></div>
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- 分頁 3：🎂 生日提醒                          -->
-    <!-- ========================================== -->
-    <section id="tab-birthdays" class="hidden journal-card rounded-2xl p-4 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-[#5A4934]">🎂 生日提醒</h2>
-        <span class="text-xs text-[#85725A]">依最近生日自動排序</span>
+    <!-- ==================== TAB 2: 月曆 ==================== -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-3.5">
+
+      <!-- 月份導覽 -->
+      <div class="journal-card rounded-2xl p-3 flex items-center justify-between">
+        <button type="button" id="calPrevMonthBtn" class="min-w-[40px] min-h-[40px] rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-base font-bold">‹</button>
+        <h2 id="calMonthTitle" class="text-base font-bold text-[#4A3728]"></h2>
+        <button type="button" id="calNextMonthBtn" class="min-w-[40px] min-h-[40px] rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-base font-bold">›</button>
       </div>
 
-      <div class="rounded-2xl bg-[#F9F4DF] border border-[#E7D9BD] p-4 space-y-3">
-        <div class="text-xs font-bold text-[#85725A]">新增每年固定生日</div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <input id="bdayNameInput" type="text" placeholder="壽星姓名（例如：媽媽、小明）" class="sm:col-span-5 min-h-[44px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3.5 text-sm text-[#5A4934] placeholder-[#85725A]/75 focus:outline-none focus:border-[#D9AE6C]" />
-          <select id="bdayMonthSelect" class="sm:col-span-2 min-h-[44px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3 text-sm text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]"></select>
-          <select id="bdayDaySelect" class="sm:col-span-2 min-h-[44px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3 text-sm text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]"></select>
-          <button id="addBdayBtn" type="button" class="sm:col-span-3 min-h-[44px] rounded-xl bg-[#D9AE6C] hover:bg-[#C69955] text-[#4A3928] text-xs sm:text-sm font-bold border border-[#C69955] active:scale-95 transition">
-            ＋ 加入生日
-          </button>
+      <!-- 本月更表一次過輸入面板（嚴格僅保留 A / P / N / O / 清除，不含 AL 與出街約會） -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#4A3728]">🗓️ 本月更表一次過輸入</h3>
+          <button type="button" id="toggleBatchPanelBtn" class="min-h-[32px] px-3 rounded-xl btn-soft text-xs font-bold">展開輸入</button>
+        </div>
+
+        <div id="batchRosterPanel" class="hidden space-y-3 pt-2 border-t border-[#E7D9BD]">
+          <!-- 模式切換 -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex gap-1.5">
+              <button type="button" id="batchModeTapBtn" class="min-h-[32px] px-3 rounded-xl text-xs font-bold border">連點速填</button>
+              <button type="button" id="batchModeTextBtn" class="min-h-[32px] px-3 rounded-xl text-xs font-bold border">文字貼上</button>
+            </div>
+            <button type="button" id="fillDemoRosterBtn" class="min-h-[32px] px-2.5 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-[11px] font-bold text-[#7D6452]">🧪 示範更表</button>
+          </div>
+
+          <!-- 模式 1：連點速填 -->
+          <div id="batchTapSection" class="space-y-2.5">
+            <div class="text-xs text-[#7D6452]">目前選中：<span id="batchCursorLabel" class="font-bold text-[#4A3728]"></span>（點下方班別自動跳下一日）</div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-bshift="A" class="batch-key-btn min-h-[40px] rounded-xl border text-xs font-bold shift-A active:scale-95">A</button>
+              <button type="button" data-bshift="P" class="batch-key-btn min-h-[40px] rounded-xl border text-xs font-bold shift-P active:scale-95">P</button>
+              <button type="button" data-bshift="N" class="batch-key-btn min-h-[40px] rounded-xl border text-xs font-bold shift-N active:scale-95">N</button>
+              <button type="button" data-bshift="O" class="batch-key-btn min-h-[40px] rounded-xl border text-xs font-bold shift-O active:scale-95">O</button>
+              <button type="button" data-bshift="" class="batch-key-btn min-h-[40px] rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-[11px] font-bold text-[#7D6452] active:scale-95">清除</button>
+            </div>
+            <div id="batchDayGrid" class="grid grid-cols-7 gap-1"></div>
+          </div>
+
+          <!-- 模式 2：文字貼上 -->
+          <div id="batchTextSection" class="hidden space-y-2">
+            <p class="text-[11px] text-[#7D6452]">依 1 號到月尾順序貼上班別（支援空格、逗號或連寫，如 `O A P N O`）：</p>
+            <textarea id="batchRosterTextarea" rows="3" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2.5 text-xs font-mono text-[#4A3728] focus:outline-none focus:border-[#D9AE6C]"></textarea>
+          </div>
+
+          <button type="button" id="saveBatchRosterBtn" class="w-full min-h-[42px] rounded-xl btn-primary text-xs sm:text-sm font-bold">儲存本月更表並自動編排</button>
         </div>
       </div>
 
-      <div id="birthdayListContainer" class="space-y-2"></div>
+      <!-- 月曆格子（週日～週六） -->
+      <div class="journal-card rounded-2xl p-2.5 sm:p-3.5 space-y-2">
+        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-[#7D6452] pb-1">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+
+        <!-- 圖例 -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[#E7D9BD] text-[10px] text-[#7D6452]">
+          <span>🟢 有行程</span>
+          <span>🩷 生日</span>
+          <span>🩸 月經</span>
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm border border-dashed border-[#E08A9B] align-middle mr-0.5"></span>預測經期</span>
+          <span>生/死=練圖</span>
+          <span>🏋️Gym</span>
+          <span>🧘瑜伽</span>
+          <span>複/周=週末儀式</span>
+        </div>
+      </div>
     </section>
 
-  </div>
+    <!-- ==================== TAB 3: 總表 ==================== -->
+    <section id="tab-summary" class="tab-panel hidden space-y-3.5">
 
-  <!-- ========================================== -->
-  <!-- 修改行程 Modal                              -->
-  <!-- ========================================== -->
-  <div id="editTaskModal" class="hidden fixed inset-0 z-50 bg-[#5A4934]/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FAF8EF] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-[#E7D9BD] p-5 sm:p-6 space-y-4 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#5A4934]">修改行程</h3>
-        <button type="button" data-close-modal="editTaskModal" class="w-9 h-9 rounded-full bg-[#F9F4DF] text-[#85725A] hover:text-[#5A4934] flex items-center justify-center text-sm font-bold">✕</button>
+      <!-- 月份導覽 -->
+      <div class="journal-card rounded-2xl p-3 flex items-center justify-between">
+        <button type="button" id="sumPrevMonthBtn" class="min-w-[40px] min-h-[40px] rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-base font-bold">‹</button>
+        <h2 id="sumMonthTitle" class="text-base font-bold text-[#4A3728]"></h2>
+        <button type="button" id="sumNextMonthBtn" class="min-w-[40px] min-h-[40px] rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-base font-bold">›</button>
       </div>
 
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-[#85725A] mb-1">事項內容</label>
-          <input id="editTitleInput" type="text" class="w-full min-h-[44px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3.5 text-sm text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]" />
+      <!-- 1. 月度任務統計卡片 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-3">
+        <h3 class="text-sm font-bold text-[#4A3728]">📈 本月任務完成統計</h3>
+        <div id="monthlyStatsGrid" class="grid grid-cols-3 sm:grid-cols-7 gap-2"></div>
+        <!-- 交易 vs Gym 時數對比條 -->
+        <div class="bg-[#FAF8EF] rounded-xl p-2.5 border border-[#E7D9BD] space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="text-[#4A3728]">⚖️ 交易練圖 vs 增肌 Gym 時數</span>
+            <span id="timeCompareText" class="text-[#7D6452]"></span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#E7D9BD]/60 overflow-hidden flex">
+            <div id="compareTradingBar" class="h-full bg-[#D9AE6C] transition-all" style="width:50%"></div>
+            <div id="compareGymBar" class="h-full bg-[#4A3728] transition-all" style="width:50%"></div>
+          </div>
         </div>
+      </div>
 
-        <div class="grid grid-cols-2 gap-3">
+      <!-- 2. 每週配額達標表（週日～週六） -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <h3 class="text-sm font-bold text-[#4A3728]">🏆 每週練圖達標統計</h3>
+          <span id="weeklyAttainmentSummary" class="text-xs font-bold text-[#7D6452]"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#E7D9BD] text-[#7D6452]">
+                <th class="py-1.5 pr-2">週期（日～六）</th>
+                <th class="py-1.5 px-1 text-center">A更</th>
+                <th class="py-1.5 px-1 text-center">目標</th>
+                <th class="py-1.5 px-1 text-center">完成</th>
+                <th class="py-1.5 pl-1 text-right">結果</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyQuotaTableBody" class="divide-y divide-[#E7D9BD]/50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. 每月行程總表 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold text-[#4A3728]">📋 每月行程總表</h3>
+          <div class="flex gap-1" id="summaryFilterBtns">
+            <button type="button" data-filter="all" class="sum-filter-btn min-h-[28px] px-2.5 rounded-lg text-[11px] font-bold border">全部</button>
+            <button type="button" data-filter="hasTask" class="sum-filter-btn min-h-[28px] px-2.5 rounded-lg text-[11px] font-bold border">有行程</button>
+            <button type="button" data-filter="incomplete" class="sum-filter-btn min-h-[28px] px-2.5 rounded-lg text-[11px] font-bold border">未完成</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[11px] text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#E7D9BD] text-[#7D6452]">
+                <th class="py-1.5 pr-1.5 whitespace-nowrap">日期</th>
+                <th class="py-1.5 px-1 text-center">班</th>
+                <th class="py-1.5 px-1 text-center">睡眠</th>
+                <th class="py-1.5 px-1 text-center">經期</th>
+                <th class="py-1.5 px-1.5">已完成任務</th>
+                <th class="py-1.5 pl-1.5">行程事項</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyDetailTableBody" class="divide-y divide-[#E7D9BD]/50"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 設定 ==================== -->
+    <section id="tab-settings" class="tab-panel hidden space-y-3.5">
+
+      <!-- ntfy 推播通知 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <h3 class="text-sm font-bold text-[#4A3728]">🔔 ntfy 推播通知</h3>
+        <input id="ntfyTopicInput" type="text" placeholder="輸入你的 ntfy 頻道名（不含網址）" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-3 py-2 text-xs text-[#4A3728]" />
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="saveNtfyBtn" class="min-h-[34px] px-3.5 rounded-xl btn-primary text-xs font-bold">儲存頻道</button>
+          <button type="button" id="testNtfyBtn" class="min-h-[34px] px-3.5 rounded-xl btn-soft text-xs font-bold">發送測試通知</button>
+          <button type="button" id="sendPeriodNtfyBtn" class="min-h-[34px] px-3.5 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-xs font-bold text-[#4A3728]">🩸 推播經期預測</button>
+        </div>
+      </div>
+
+      <!-- GitHub Gist 雲端同步 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <h3 class="text-sm font-bold text-[#4A3728]">☁️ GitHub Gist 雲端同步</h3>
+        <input id="gistTokenInput" type="password" placeholder="GitHub Personal Access Token (gist 權限)" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-3 py-2 text-xs text-[#4A3728]" />
+        <input id="gistIdInput" type="text" placeholder="Gist ID（首次上傳可留空自動建立）" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-3 py-2 text-xs text-[#4A3728]" />
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="saveGistCfgBtn" class="min-h-[34px] px-3 rounded-xl btn-soft text-xs font-bold">儲存設定</button>
+          <button type="button" id="uploadGistBtn" class="min-h-[34px] px-3.5 rounded-xl btn-primary text-xs font-bold">⬆️ 上傳至雲端</button>
+          <button type="button" id="downloadGistBtn" class="min-h-[34px] px-3.5 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-xs font-bold text-[#4A3728]">⬇️ 從雲端還原</button>
+        </div>
+      </div>
+
+      <!-- 睡眠與經期規則 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <h3 class="text-sm font-bold text-[#4A3728]">🌙 睡眠與經期規則</h3>
+        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-xs font-bold text-[#85725A] mb-1">日期</label>
-            <input id="editDateInput" type="date" class="w-full min-h-[44px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3 text-xs sm:text-sm text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]" />
+            <label class="block text-[11px] font-bold text-[#7D6452] mb-1">極攰門檻 (小時)</label>
+            <input id="sleepThresholdInput" type="number" step="0.5" min="1" max="12" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-2.5 py-1.5 text-xs text-[#4A3728]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#85725A] mb-1">重要程度</label>
-            <select id="editPrioritySelect" class="w-full min-h-[44px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3 text-xs sm:text-sm text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]">
-              <option value="high">🔴 高重要</option>
-              <option value="medium">🟡 中重要</option>
-              <option value="low">🟢 低重要</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-bold text-[#85725A]">時間（選填）</label>
-            <button id="clearEditTimeBtn" type="button" class="text-xs font-bold text-[#B85C38] hover:underline">清除時間</button>
-          </div>
-          <input id="editTimeInput" type="time" class="w-full min-h-[44px] rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3 text-sm text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]" />
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2.5 pt-2">
-        <button type="button" data-close-modal="editTaskModal" class="flex-1 min-h-[44px] rounded-xl bg-[#F9F4DF] border border-[#E7D9BD] text-[#85725A] text-sm font-bold hover:bg-[#F4EBC1] transition">取消</button>
-        <button id="saveEditTaskBtn" type="button" class="flex-1 min-h-[44px] rounded-xl bg-[#D9AE6C] hover:bg-[#C69955] text-[#4A3928] text-sm font-bold border border-[#C69955] transition">儲存修改</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================== -->
-  <!-- ⚙️ 設定中心 Modal                           -->
-  <!-- ========================================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-[#5A4934]/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#FAF8EF] w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-[#E7D9BD] p-5 sm:p-6 space-y-4 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between sticky top-0 bg-[#FAF8EF] pb-2.5 border-b border-[#E7D9BD] z-10">
-        <h3 class="text-base sm:text-lg font-bold text-[#5A4934]">⚙️ 設定中心</h3>
-        <button type="button" data-close-modal="settingsModal" class="w-9 h-9 rounded-full bg-[#F9F4DF] text-[#85725A] hover:text-[#5A4934] flex items-center justify-center text-sm font-bold">✕</button>
-      </div>
-
-      <!-- 1. ☁️ GitHub 私人雲端同步 -->
-      <div class="rounded-2xl bg-[#FFFDF8] border border-[#E7D9BD] p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="text-sm font-bold text-[#5A4934]">☁️ GitHub 私人雲端同步 (Secret Gist)</h4>
-          <a href="https://github.com/settings/tokens/new?description=Daily-Schedule-Sync&scopes=gist" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#B88B4A] underline shrink-0">取得 Token ↗</a>
-        </div>
-        <p class="text-xs text-[#85725A] leading-relaxed">
-          自動建立或連線私人 Secret Gist（<code class="bg-[#F9F4DF] px-1 rounded">daily_schedule_data.json</code>），手機與電腦雙向自動同步。
-        </p>
-        <div class="space-y-2.5">
-          <div>
-            <label class="block text-xs font-bold text-[#85725A] mb-1">GitHub Personal Access Token（需勾選 gist）</label>
-            <input id="ghTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full min-h-[42px] rounded-xl border border-[#E7D9BD] bg-[#F9F4DF]/60 px-3 text-xs text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]" />
+            <label class="block text-[11px] font-bold text-[#7D6452] mb-1">預設週期 (天)</label>
+            <input id="cycleLengthInput" type="number" min="18" max="60" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-2.5 py-1.5 text-xs text-[#4A3728]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#85725A] mb-1">Gist ID（選填，留空會自動建立）</label>
-            <input id="ghGistIdInput" type="text" placeholder="自動搜尋或建立私人 Gist" class="w-full min-h-[42px] rounded-xl border border-[#E7D9BD] bg-[#F9F4DF]/60 px-3 text-xs text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]" />
+            <label class="block text-[11px] font-bold text-[#7D6452] mb-1">平均行經 (天)</label>
+            <input id="periodLengthInput" type="number" min="2" max="12" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-2.5 py-1.5 text-xs text-[#4A3728]" />
           </div>
         </div>
-        <div class="text-[11px] text-[#85725A]" id="syncDetailText">尚未設定同步</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="syncNowBtn" type="button" class="min-h-[42px] rounded-xl bg-[#D9AE6C] hover:bg-[#C69955] text-[#4A3928] text-xs font-bold border border-[#C69955] active:scale-95 transition">
-            儲存並立即同步
-          </button>
-          <button id="pullCloudBtn" type="button" class="min-h-[42px] rounded-xl bg-[#F9F4DF] hover:bg-[#F4EBC1] text-[#5A4934] text-xs font-bold border border-[#E7D9BD] active:scale-95 transition">
-            僅從雲端拉取
-          </button>
-        </div>
+        <button type="button" id="saveRulesBtn" class="min-h-[34px] px-4 rounded-xl btn-primary text-xs font-bold">儲存規則</button>
       </div>
 
-      <!-- 2. 🔔 iPhone 推播通知 (ntfy) -->
-      <div class="rounded-2xl bg-[#FFFDF8] border border-[#E7D9BD] p-4 space-y-3">
-        <h4 class="text-sm font-bold text-[#5A4934]">🔔 iPhone 推播通知 (ntfy)</h4>
-        <p class="text-xs text-[#85725A] leading-relaxed">
-          喺 App Store 免費下載 <strong>ntfy</strong> 並訂閱專屬英文頻道名稱，輸入於下方即可於鎖屏準時收到通知。
-        </p>
-        <div>
-          <label class="block text-xs font-bold text-[#85725A] mb-1">ntfy 頻道名稱（Topic）</label>
-          <input id="ntfyTopicInput" type="text" placeholder="例如：my-daily-schedule-xxxx" class="w-full min-h-[42px] rounded-xl border border-[#E7D9BD] bg-[#F9F4DF]/60 px-3 text-xs text-[#5A4934] focus:outline-none focus:border-[#D9AE6C]" />
+      <!-- 生日管理 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <h3 class="text-sm font-bold text-[#4A3728]">🎂 生日提醒管理</h3>
+        <div class="flex gap-2">
+          <input id="bdayDateInput" type="text" placeholder="MM/DD (如 12/25)" class="w-32 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-2.5 py-2 text-xs text-[#4A3728]" />
+          <input id="bdayNameInput" type="text" placeholder="壽星名稱" class="flex-1 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-2.5 py-2 text-xs text-[#4A3728]" />
+          <button type="button" id="addBdayBtn" class="min-h-[34px] px-3.5 rounded-xl btn-primary text-xs font-bold">新增</button>
         </div>
-        <label class="flex items-center gap-2 text-xs text-[#5A4934] cursor-pointer select-none">
-          <input id="autoPushCheckbox" type="checkbox" class="w-4 h-4 accent-[#D9AE6C] rounded" />
-          <span>新增有時間的行程時自動預約推播通知</span>
-        </label>
-        <button id="testNtfyBtn" type="button" class="w-full min-h-[42px] rounded-xl bg-[#F4EBC1] hover:bg-[#F7DE9C] text-[#5A4934] text-xs font-bold border border-[#E7D9BD] active:scale-95 transition">
-          測試發送通知
-        </button>
+        <div id="birthdayList" class="space-y-1.5"></div>
       </div>
 
-      <!-- 3. 🔤 字體設定（貓啃什錦黑 繁中版） -->
-      <div class="rounded-2xl bg-[#FFFDF8] border border-[#E7D9BD] p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="text-sm font-bold text-[#5A4934]">🔤 字體預覽（貓啃什錦黑 繁中版）</h4>
-          <span id="fontStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F9F4DF] text-[#85725A] border border-[#E7D9BD]">圓體後備</span>
-        </div>
-        <p class="text-xs text-[#85725A] leading-relaxed">
-          將字體檔命名為 <code class="bg-[#F9F4DF] px-1 rounded font-bold">font.ttf</code> 放進 GitHub 專案目錄即可自動套用；你亦可先揀本機字體檔即時預覽：
-        </p>
-        <label class="w-full min-h-[42px] rounded-xl bg-[#F7DE9C] hover:bg-[#D9AE6C] text-[#4A3928] text-xs font-bold border border-[#E7D9BD] active:scale-95 transition flex items-center justify-center cursor-pointer">
-          📂 選擇字體檔即時預覽 (.ttf / .otf / .woff2)
-          <input id="fontFileInput" type="file" accept=".ttf,.otf,.woff2,font/ttf,font/otf,font/woff2" class="hidden" />
-        </label>
+      <!-- 本機字體即時預覽 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2">
+        <h3 class="text-sm font-bold text-[#4A3728]">🔤 本機字體即時預覽</h3>
+        <p class="text-[11px] text-[#7D6452]">選擇電腦或手機裡的 `.ttf` / `.otf` 檔案（例如貓啃什錦黑）即時預覽效果：</p>
+        <input id="localFontInput" type="file" accept=".ttf,.otf,.woff,.woff2" class="block w-full text-xs text-[#7D6452]" />
       </div>
 
-      <!-- 4. 💾 資料備份與還原 -->
-      <div class="rounded-2xl bg-[#FFFDF8] border border-[#E7D9BD] p-4 space-y-3">
-        <h4 class="text-sm font-bold text-[#5A4934]">💾 資料備份與還原</h4>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="exportJsonBtn" type="button" class="min-h-[42px] rounded-xl bg-[#F9F4DF] hover:bg-[#F4EBC1] text-[#5A4934] text-xs font-bold border border-[#E7D9BD] active:scale-95 transition">
-            匯出 JSON 備份
-          </button>
-          <label class="min-h-[42px] rounded-xl bg-[#F9F4DF] hover:bg-[#F4EBC1] text-[#5A4934] text-xs font-bold border border-[#E7D9BD] active:scale-95 transition flex items-center justify-center cursor-pointer">
-            匯入還原備份
-            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+      <!-- JSON 備份與還原 -->
+      <div class="journal-card rounded-2xl p-3.5 space-y-2.5">
+        <h3 class="text-sm font-bold text-[#4A3728]">💾 JSON 備份與還原</h3>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="exportJsonBtn" class="min-h-[34px] px-3.5 rounded-xl btn-primary text-xs font-bold">匯出備份檔</button>
+          <label class="min-h-[34px] px-3.5 rounded-xl btn-soft text-xs font-bold inline-flex items-center cursor-pointer">
+            匯入備份檔
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
           </label>
         </div>
       </div>
+    </section>
+  </main>
+
+  <!-- 底部 4 大導覽分頁 -->
+  <nav class="nav-bar fixed bottom-0 left-0 right-0 z-40">
+    <div class="max-w-2xl mx-auto px-3 py-2 grid grid-cols-4 gap-2">
+      <button type="button" data-tab="today" class="nav-btn active min-h-[42px] rounded-xl text-xs text-[#7D6452] transition">📋 今日</button>
+      <button type="button" data-tab="calendar" class="nav-btn min-h-[42px] rounded-xl text-xs text-[#7D6452] transition">📅 月曆</button>
+      <button type="button" data-tab="summary" class="nav-btn min-h-[42px] rounded-xl text-xs text-[#7D6452] transition">📊 總表</button>
+      <button type="button" data-tab="settings" class="nav-btn min-h-[42px] rounded-xl text-xs text-[#7D6452] transition">⚙️ 設定</button>
+    </div>
+  </nav>
+
+  <!-- 修改行程 Modal -->
+  <div id="editTaskModal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm journal-card rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-bold text-[#4A3728]">✏️ 修改行程</h3>
+      <div class="space-y-2">
+        <input id="editTaskText" type="text" class="w-full rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-3 py-2 text-sm text-[#4A3728]" placeholder="事項內容" />
+        <div class="flex items-center gap-2">
+          <input id="editTaskTime" type="time" class="flex-1 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-3 py-2 text-xs text-[#4A3728]" />
+          <button type="button" id="clearEditTimeBtn" class="min-h-[34px] px-2.5 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-xs font-bold text-[#7D6452]">清除時間</button>
+        </div>
+        <div class="flex gap-1.5" id="editPrioSelector">
+          <button type="button" data-eprio="high" class="eprio-btn flex-1 min-h-[34px] rounded-xl border text-xs font-bold">高</button>
+          <button type="button" data-eprio="medium" class="eprio-btn flex-1 min-h-[34px] rounded-xl border text-xs font-bold">中</button>
+          <button type="button" data-eprio="low" class="eprio-btn flex-1 min-h-[34px] rounded-xl border text-xs font-bold">低</button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="cancelEditTaskBtn" class="min-h-[36px] px-4 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] text-xs font-bold text-[#7D6452]">取消</button>
+        <button type="button" id="saveEditTaskBtn" class="min-h-[36px] px-4 rounded-xl btn-primary text-xs font-bold">儲存</button>
+      </div>
     </div>
   </div>
 
-  <!-- Toast 通知容器 -->
-  <div id="toastHost" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[92%] max-w-sm pointer-events-none"></div>
-
   <script>
-    (function () {
-      // ==========================================
-      // 1. 完整 100 句每日正能量語錄（50 中文 + 50 英文）
-      // ==========================================
-      const DAILY_QUOTES = [
-        // 中文 1-50
-        { category: '自律與堅持', text: '自律不是限制你的自由，而是給你更大的自由去實現夢想。' },
-        { category: '自律與堅持', text: '今天的汗水，是明天不流淚的底氣。' },
-        { category: '自律與堅持', text: '紀律是把「我想」變成「我能」的橋樑。' },
-        { category: '自律與堅持', text: '優秀不是一種行為，而是一種習慣。' },
-        { category: '自律與堅持', text: '所有的逆襲，都是有備而來的堅持。' },
-        { category: '自律與堅持', text: '別在最該吃苦的年紀，選擇了安逸。' },
-        { category: '自律與堅持', text: '每天進步一點點，時間會給你最豐厚的回報。' },
-        { category: '自律與堅持', text: '真正的強大，是能在沒人監督的時候依然保持自律。' },
-        { category: '自律與堅持', text: '你所偷的懶，將來都會變成打臉的巴掌；你所吃的苦，終將照亮你前行的路。' },
-        { category: '自律與堅持', text: '成功沒有奇蹟，只有軌跡。' },
-        { category: '積極心態與正能量', text: '保持熱愛，奔赴下一場山海。' },
-        { category: '積極心態與正能量', text: '陽光總在風雨後，請相信烏雲背後永遠有光。' },
-        { category: '積極心態與正能量', text: '你的心態，決定了你看到的世界。' },
-        { category: '積極心態與正能量', text: '把每一次的挫折，都當成是成長的墊腳石。' },
-        { category: '積極心態與正能量', text: '只要你面向陽光，陰影就會落在你身後。' },
-        { category: '積極心態與正能量', text: '生活不會虧待每一個努力向上的人。' },
-        { category: '積極心態與正能量', text: '與其抱怨黑暗，不如自己提燈前行。' },
-        { category: '積極心態與正能量', text: '相信美好的事情即將發生，好運自然會向你靠攏。' },
-        { category: '積極心態與正能量', text: '每天醒來都是全新的開始，過去的就讓它過去吧。' },
-        { category: '積極心態與正能量', text: '笑容是最好的化妝品，積極是最強的超能力。' },
-        { category: '行動與執行力', text: '種一棵樹最好的時間是十年前，其次是現在。' },
-        { category: '行動與執行力', text: '想，都是問題；做，才是答案。' },
-        { category: '行動與執行力', text: '拖延症最大的敵人，就是「現在就開始」。' },
-        { category: '行動與執行力', text: '哪怕走得慢，只要不後退，就是在前進。' },
-        { category: '行動與執行力', text: '偉大的成就，往往源於微小的開始。' },
-        { category: '行動與執行力', text: '別讓「等一下」毀了你所有的計劃。' },
-        { category: '行動與執行力', text: '行動是治癒恐懼和焦慮的最好良藥。' },
-        { category: '行動與執行力', text: '與其仰望星空，不如腳踏實地走好每一步。' },
-        { category: '行動與執行力', text: '只有出發，才能到達；只有行動，才能改變。' },
-        { category: '行動與執行力', text: '今天的你，要比昨天的自己更果斷一點。' },
-        { category: '面對困難與逆境', text: '凡是殺不死你的，必將使你更強大。' },
-        { category: '面對困難與逆境', text: '逆風的方向，更適合飛翔。' },
-        { category: '面對困難與逆境', text: '熬過無人問津的日子，才能迎來詩和遠方。' },
-        { category: '面對困難與逆境', text: '困難就像彈簧，你弱它就強，你強它就弱。' },
-        { category: '面對困難與逆境', text: '不要害怕失敗，害怕的應該是從未嘗試過。' },
-        { category: '面對困難與逆境', text: '眼淚不是軟弱，擦乾眼淚繼續前行才是勇敢。' },
-        { category: '面對困難與逆境', text: '每一道傷疤，都是你戰勝困難的勳章。' },
-        { category: '面對困難與逆境', text: '在低谷時蓄力，才能在高峰時綻放。' },
-        { category: '面對困難與逆境', text: '暴風雨過後，天空才會顯得格外湛藍。' },
-        { category: '面對困難與逆境', text: '堅持住，你離成功可能只差最後一步。' },
-        { category: '自我成長與目標', text: '你不需要很厲害才能開始，但你需要開始才能變得很厲害。' },
-        { category: '自我成長與目標', text: '專注於自己的跑道，不要被別人的節奏打亂。' },
-        { category: '自我成長與目標', text: '成為更好的自己，是這輩子最浪漫的事。' },
-        { category: '自我成長與目標', text: '目標明確的人，連走路都帶著風。' },
-        { category: '自我成長與目標', text: '投資自己，永遠是最穩賺不賠的買賣。' },
-        { category: '自我成長與目標', text: '別在乎別人怎麼看，專注於你想成為什麼樣的人。' },
-        { category: '自我成長與目標', text: '你的時間花在哪裡，你的人生就會開出什麼花。' },
-        { category: '自我成長與目標', text: '保持空杯心態，永遠對學習保持飢渴。' },
-        { category: '自我成長與目標', text: '願你眼裡有光，心中有愛，腳下有路。' },
-        { category: '自我成長與目標', text: '頂峰相見，我們一起努力！' },
+    (() => {
+      'use strict';
 
-        // 英文 51-100
-        { category: 'Discipline & Habits', text: '"Discipline is the bridge between goals and accomplishment." — Jim Rohn' },
-        { category: 'Discipline & Habits', text: '"We must all suffer one of two things: the pain of discipline or the pain of regret." — Jim Rohn' },
-        { category: 'Discipline & Habits', text: '"Success isn\'t always about greatness. It\'s about consistency. Consistent hard work leads to success." — Dwayne "The Rock" Johnson' },
-        { category: 'Discipline & Habits', text: '"Motivation gets you going, but discipline keeps you growing." — John C. Maxwell' },
-        { category: 'Discipline & Habits', text: '"The secret of your future is hidden in your daily routine." — Mike Murdock' },
-        { category: 'Discipline & Habits', text: '"Self-respect is the root of discipline: The sense of dignity grows with the ability to say no to oneself." — Abraham Joshua Heschel' },
-        { category: 'Discipline & Habits', text: '"Discipline is choosing between what you want now and what you want most." — Abraham Lincoln' },
-        { category: 'Discipline & Habits', text: '"Without self-discipline, success is impossible, period." — Lou Holtz' },
-        { category: 'Discipline & Habits', text: '"Small disciplines repeated with consistency every day lead to great achievements gained slowly over time." — John C. Maxwell' },
-        { category: 'Discipline & Habits', text: '"Excellence is not an act, but a habit." — Aristotle' },
-        { category: 'Positivity & Mindset', text: '"Keep your face always toward the sunshine—and shadows will fall behind you." — Walt Whitman' },
-        { category: 'Positivity & Mindset', text: '"Once you replace negative thoughts with positive ones, you\'ll start having positive results." — Willie Nelson' },
-        { category: 'Positivity & Mindset', text: '"Believe you can and you\'re halfway there." — Theodore Roosevelt' },
-        { category: 'Positivity & Mindset', text: '"Every day may not be good, but there\'s something good in every day." — Alice Morse Earle' },
-        { category: 'Positivity & Mindset', text: '"Your attitude, not your aptitude, will determine your altitude." — Zig Ziglar' },
-        { category: 'Positivity & Mindset', text: '"Optimism is the faith that leads to achievement. Nothing can be done without hope and confidence." — Helen Keller' },
-        { category: 'Positivity & Mindset', text: '"The only limit to our realization of tomorrow will be our doubts of today." — Franklin D. Roosevelt' },
-        { category: 'Positivity & Mindset', text: '"Turn your wounds into wisdom." — Oprah Winfrey' },
-        { category: 'Positivity & Mindset', text: '"Happiness is not something ready made. It comes from your own actions." — Dalai Lama' },
-        { category: 'Positivity & Mindset', text: '"In the middle of every difficulty lies opportunity." — Albert Einstein' },
-        { category: 'Action & Perseverance', text: '"The secret of getting ahead is getting started." — Mark Twain' },
-        { category: 'Action & Perseverance', text: '"It always seems impossible until it\'s done." — Nelson Mandela' },
-        { category: 'Action & Perseverance', text: '"Don\'t watch the clock; do what it does. Keep going." — Sam Levenson' },
-        { category: 'Action & Perseverance', text: '"It does not matter how slowly you go as long as you do not stop." — Confucius' },
-        { category: 'Action & Perseverance', text: '"Action is the foundational key to all success." — Pablo Picasso' },
-        { category: 'Action & Perseverance', text: '"Fall seven times, stand up eight." — Japanese Proverb' },
-        { category: 'Action & Perseverance', text: '"The future depends on what you do today." — Mahatma Gandhi' },
-        { category: 'Action & Perseverance', text: '"You don\'t have to be great to start, but you have to start to be great." — Zig Ziglar' },
-        { category: 'Action & Perseverance', text: '"Hard work beats talent when talent doesn\'t work hard." — Tim Notke' },
-        { category: 'Action & Perseverance', text: '"Success is the sum of small efforts, repeated day in and day out." — Robert Collier' },
-        { category: 'Resilience & Growth', text: '"What doesn\'t kill you makes you stronger." — Friedrich Nietzsche' },
-        { category: 'Resilience & Growth', text: '"Strength does not come from physical capacity. It comes from an indomitable will." — Mahatma Gandhi' },
-        { category: 'Resilience & Growth', text: '"A smooth sea never made a skilled sailor." — Franklin D. Roosevelt' },
-        { category: 'Resilience & Growth', text: '"Difficult roads often lead to beautiful destinations." — Zig Ziglar' },
-        { category: 'Resilience & Growth', text: '"Our greatest glory is not in never falling, but in rising every time we fall." — Confucius' },
-        { category: 'Resilience & Growth', text: '"The struggle you\'re in today is developing the strength you need for tomorrow." — Robert Tew' },
-        { category: 'Resilience & Growth', text: '"Everything you\'ve ever wanted is on the other side of fear." — George Addair' },
-        { category: 'Resilience & Growth', text: '"He who has a why to live can bear almost any how." — Friedrich Nietzsche' },
-        { category: 'Resilience & Growth', text: '"Do not judge me by my successes, judge me by how many times I fell down and got back up again." — Nelson Mandela' },
-        { category: 'Resilience & Growth', text: '"Stars can\'t shine without darkness." — D.H. Sidebottom' },
-        { category: 'Short Daily Mantras', text: 'Stay focused and never give up.' },
-        { category: 'Short Daily Mantras', text: 'Progress, not perfection.' },
-        { category: 'Short Daily Mantras', text: 'Be stronger than your excuses.' },
-        { category: 'Short Daily Mantras', text: 'Good things take time.' },
-        { category: 'Short Daily Mantras', text: 'Make yourself proud.' },
-        { category: 'Short Daily Mantras', text: 'Dream big, work hard, stay humble.' },
-        { category: 'Short Daily Mantras', text: 'One day at a time.' },
-        { category: 'Short Daily Mantras', text: 'Focus on the step in front of you, not the whole staircase.' },
-        { category: 'Short Daily Mantras', text: 'Your only limit is your mind.' },
-        { category: 'Short Daily Mantras', text: 'Do something today that your future self will thank you for.' }
+      /* ================= 100 句中英文打氣語錄 ================= */
+      const QUOTES = [
+        // 一、關於自律與堅持（10）
+        '自律不是限制你的自由，而是給你更大的自由去實現夢想。',
+        '今天的汗水，是明天不流淚的底氣。',
+        '紀律是把「我想」變成「我能」的橋樑。',
+        '優秀不是一種行為，而是一種習慣。',
+        '所有的逆襲，都是有備而來的堅持。',
+        '別在最該吃苦的年紀，選擇了安逸。',
+        '每天進步一點點，時間會給你最豐厚的回報。',
+        '真正的強大，是能在沒人監督的時候依然保持自律。',
+        '你所偷的懶，將來都會變成打臉的巴掌；你所吃的苦，終將照亮你前行的路。',
+        '成功沒有奇蹟，只有軌跡。',
+        // 二、關於積極心態與正能量（10）
+        '保持熱愛，奔赴下一場山海。',
+        '陽光總在風雨後，請相信烏雲背後永遠有光。',
+        '你的心態，決定了你看到的世界。',
+        '把每一次的挫折，都當成是成長的墊腳石。',
+        '只要你面向陽光，陰影就會落在你身後。',
+        '生活不會虧待每一個努力向上的人。',
+        '與其抱怨黑暗，不如自己提燈前行。',
+        '相信美好的事情即將發生，好運自然會向你靠攏。',
+        '每天醒來都是全新的開始，過去的就讓它過去吧。',
+        '笑容是最好的化妝品，積極是最強的超能力。',
+        // 三、關於行動與執行力（10）
+        '種一棵樹最好的時間是十年前，其次是現在。',
+        '想，都是問題；做，才是答案。',
+        '拖延症最大的敵人，就是「現在就開始」。',
+        '哪怕走得慢，只要不後退，就是在前進。',
+        '偉大的成就，往往源於微小的開始。',
+        '別讓「等一下」毀了你所有的計劃。',
+        '行動是治癒恐懼和焦慮的最好良藥。',
+        '與其仰望星空，不如腳踏實地走好每一步。',
+        '只有出發，才能到達；只有行動，才能改變。',
+        '今天的你，要比昨天的自己更果斷一點。',
+        // 四、關於面對困難與逆境（10）
+        '凡是殺不死你的，必將使你更強大。',
+        '逆風的方向，更適合飛翔。',
+        '熬過無人問津的日子，才能迎來詩和遠方。',
+        '困難就像彈簧，你弱它就強，你強它就弱。',
+        '不要害怕失敗，害怕的應該是從未嘗試過。',
+        '眼淚不是軟弱，擦乾眼淚繼續前行才是勇敢。',
+        '每一道傷疤，都是你戰勝困難的勳章。',
+        '在低谷時蓄力，才能在高峰時綻放。',
+        '暴風雨過後，天空才會顯得格外湛藍。',
+        '堅持住，你離成功可能只差最後一步。',
+        // 五、關於自我成長與目標（10）
+        '你不需要很厲害才能開始，但你需要開始才能變得很厲害。',
+        '專注於自己的跑道，不要被別人的節奏打亂。',
+        '成為更好的自己，是這輩子最浪漫的事。',
+        '目標明確的人，連走路都帶著風。',
+        '投資自己，永遠是最穩賺不賠的買賣。',
+        '別在乎別人怎麼看，專注於你想成為什麼樣的人。',
+        '你的時間花在哪裡，你的人生就會開出什麼花。',
+        '保持空杯心態，永遠對學習保持飢渴。',
+        '願你眼裡有光，心中有愛，腳下有路。',
+        '頂峰相見，我們一起努力！',
+        // English 1. Discipline & Habits (10)
+        '"Discipline is the bridge between goals and accomplishment." — Jim Rohn',
+        '"We must all suffer one of two things: the pain of discipline or the pain of regret." — Jim Rohn',
+        '"Success isn\'t always about greatness. It\'s about consistency. Consistent hard work leads to success." — Dwayne "The Rock" Johnson',
+        '"Motivation gets you going, but discipline keeps you growing." — John C. Maxwell',
+        '"The secret of your future is hidden in your daily routine." — Mike Murdock',
+        '"Self-respect is the root of discipline: The sense of dignity grows with the ability to say no to oneself." — Abraham Joshua Heschel',
+        '"Discipline is choosing between what you want now and what you want most." — Abraham Lincoln',
+        '"Without self-discipline, success is impossible, period." — Lou Holtz',
+        '"Small disciplines repeated with consistency every day lead to great achievements gained slowly over time." — John C. Maxwell',
+        '"Excellence is not an act, but a habit." — Aristotle',
+        // English 2. Positivity & Mindset (10)
+        '"Keep your face always toward the sunshine—and shadows will fall behind you." — Walt Whitman',
+        '"Once you replace negative thoughts with positive ones, you\'ll start having positive results." — Willie Nelson',
+        '"Believe you can and you\'re halfway there." — Theodore Roosevelt',
+        '"Every day may not be good, but there\'s something good in every day." — Alice Morse Earle',
+        '"Your attitude, not your aptitude, will determine your altitude." — Zig Ziglar',
+        '"Optimism is the faith that leads to achievement. Nothing can be done without hope and confidence." — Helen Keller',
+        '"The only limit to our realization of tomorrow will be our doubts of today." — Franklin D. Roosevelt',
+        '"Turn your wounds into wisdom." — Oprah Winfrey',
+        '"Happiness is not something ready made. It comes from your own actions." — Dalai Lama',
+        '"In the middle of every difficulty lies opportunity." — Albert Einstein',
+        // English 3. Action & Perseverance (10)
+        '"The secret of getting ahead is getting started." — Mark Twain',
+        '"It always seems impossible until it\'s done." — Nelson Mandela',
+        '"Don\'t watch the clock; do what it does. Keep going." — Sam Levenson',
+        '"It does not matter how slowly you go as long as you do not stop." — Confucius',
+        '"Action is the foundational key to all success." — Pablo Picasso',
+        '"Fall seven times, stand up eight." — Japanese Proverb',
+        '"The future depends on what you do today." — Mahatma Gandhi',
+        '"You don\'t have to be great to start, but you have to start to be great." — Zig Ziglar',
+        '"Hard work beats talent when talent doesn\'t work hard." — Tim Notke',
+        '"Success is the sum of small efforts, repeated day in and day out." — Robert Collier',
+        // English 4. Resilience & Growth (10)
+        '"What doesn\'t kill you makes you stronger." — Friedrich Nietzsche',
+        '"Strength does not come from physical capacity. It comes from an indomitable will." — Mahatma Gandhi',
+        '"A smooth sea never made a skilled sailor." — Franklin D. Roosevelt',
+        '"Difficult roads often lead to beautiful destinations." — Zig Ziglar',
+        '"Our greatest glory is not in never falling, but in rising every time we fall." — Confucius',
+        '"The struggle you\'re in today is developing the strength you need for tomorrow." — Robert Tew',
+        '"Everything you\'ve ever wanted is on the other side of fear." — George Addair',
+        '"He who has a why to live can bear almost any how." — Friedrich Nietzsche',
+        '"Do not judge me by my successes, judge me by how many times I fell down and got back up again." — Nelson Mandela',
+        '"Stars can\'t shine without darkness." — D.H. Sidebottom',
+        // English 5. Short Daily Mantras (10)
+        'Stay focused and never give up.',
+        'Progress, not perfection.',
+        'Be stronger than your excuses.',
+        'Good things take time.',
+        'Make yourself proud.',
+        'Dream big, work hard, stay humble.',
+        'One day at a time.',
+        'Focus on the step in front of you, not the whole staircase.',
+        'Your only limit is your mind.',
+        'Do something today that your future self will thank you for.'
       ];
 
-      // ==========================================
-      // 2. 常數與狀態管理
-      // ==========================================
-      const STORAGE_KEY = 'daily_schedule_app_data_v2';
-      const SECRETS_KEY = 'daily_schedule_app_secrets_v2';
-      const GIST_FILENAME = 'daily_schedule_data.json';
-      const WEEKDAYS_FULL = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-
-      const SHIFT_INFO = {
-        A: { label: 'A 早班', full: 'A 早班 07:00-15:30', cls: 'shift-A' },
-        P: { label: 'P 中班', full: 'P 中班 14:45-23:15', cls: 'shift-P' },
-        N: { label: 'N 夜班', full: 'N 夜班 22:45-07:00', cls: 'shift-N' },
-        O: { label: 'O 休假', full: 'O 休假', cls: 'shift-O' }
+      const STORAGE_KEY = 'daily_schedule_pwa_v5';
+      const VALID_SHIFTS = new Set(['A', 'P', 'N', 'O']);
+      const SHIFT_META = {
+        A: { label: 'A 07:00-15:30', cls: 'shift-A' },
+        P: { label: 'P 14:45-23:15', cls: 'shift-P' },
+        N: { label: 'N 22:45-07:00', cls: 'shift-N' },
+        O: { label: 'O 休假', cls: 'shift-O' }
       };
+      const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
-      const PRIORITY_WEIGHT = { high: 1, medium: 2, low: 3 };
-      const PRIORITY_STYLE = {
-        high: { text: '高', bg: '#FBEAE2', color: '#B85C38', border: '#E4B7A4' },
-        medium: { text: '中', bg: '#F7DE9C', color: '#5A4934', border: '#D9AE6C' },
-        low: { text: '低', bg: '#EEF2E6', color: '#556B4B', border: '#CEDAC2' }
-      };
+      /* ================= 狀態管理 ================= */
+      const defaultState = () => ({
+        shifts: {},      // { 'YYYY-MM-DD': 'A'|'P'|'N'|'O' }
+        outings: {},     // { 'YYYY-MM-DD': true }
+        sleep: {},       // { 'YYYY-MM-DD': [{ start: '01:00', end: '08:00' }] }
+        periods: {},     // { 'YYYY-MM-DD': 1|2|3 }
+        habits: {},      // { 'YYYY-MM-DD': { raw, dead, nDowngrade, gym, yoga, video, reading, satReview, sunPlan, bonusRaw, bonusDead } }
+        tasks: [],       // [{ id, date, text, time, priority: 'high'|'medium'|'low', done, doneDate }]
+        birthdays: [],   // [{ id, mmdd: '12/25', name: '小明' }]
+        settings: {
+          ntfyTopic: '',
+          gistToken: '',
+          gistId: '',
+          sleepThreshold: 5.5,
+          cycleLength: 28,
+          periodLength: 5
+        }
+      });
 
-      function formatDateKey(dt) {
-        const y = dt.getFullYear();
-        const m = String(dt.getMonth() + 1).padStart(2, '0');
-        const d = String(dt.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-
-      function parseDateKey(key) {
-        const [y, m, d] = key.split('-').map(Number);
-        return new Date(y, m - 1, d);
-      }
-
-      function addDays(key, delta) {
-        const dt = parseDateKey(key);
-        dt.setDate(dt.getDate() + delta);
-        return formatDateKey(dt);
-      }
-
-      function formatDM(key) {
-        const [, m, d] = key.split('-').map(Number);
-        return `${d}/${m}`;
-      }
-
-      function formatMonthDayZh(key) {
-        const [, m, d] = key.split('-').map(Number);
-        return `${m}月${d}日`;
-      }
-
-      function formatHeaderDate(key) {
-        const dt = parseDateKey(key);
-        return `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日 ${WEEKDAYS_FULL[dt.getDay()]}`;
-      }
-
-      function getDaysUntilBirthday(month, day) {
-        const now = parseDateKey(todayKey);
-        let next = new Date(now.getFullYear(), month - 1, day);
-        if (next < now) next = new Date(now.getFullYear() + 1, month - 1, day);
-        return Math.round((next - now) / (1000 * 60 * 60 * 24));
-      }
-
-      const todayKey = formatDateKey(new Date());
-      const yesterdayKey = addDays(todayKey, -1);
-
+      let state = loadState();
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            const initial = {
-              updatedAt: Date.now(),
-              tasks: [
-                {
-                  id: 'sample-1',
-                  date: yesterdayKey,
-                  title: '繳交水電費（昨日未完成自動延續示範）',
-                  priority: 'high',
-                  time: '',
-                  completed: false,
-                  completedDate: null
-                },
-                {
-                  id: 'sample-2',
-                  date: todayKey,
-                  title: '瑜伽課放鬆伸展',
-                  priority: 'medium',
-                  time: '18:30',
-                  completed: false,
-                  completedDate: null
-                },
-                {
-                  id: 'sample-3',
-                  date: todayKey,
-                  title: '買鮮奶同燕麥',
-                  priority: 'low',
-                  time: '',
-                  completed: false,
-                  completedDate: null
-                }
-              ],
-              shifts: { [todayKey]: 'A' },
-              birthdays: []
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-            return initial;
-          }
+          if (!raw) return defaultState();
           const parsed = JSON.parse(raw);
-          const tasks = Array.isArray(parsed.tasks) ? parsed.tasks.map(t => ({
-            ...t,
-            time: t.time !== undefined ? t.time : (t.startTime || '')
-          })) : [];
           return {
-            updatedAt: parsed.updatedAt || Date.now(),
-            tasks,
-            shifts: parsed.shifts && typeof parsed.shifts === 'object' ? parsed.shifts : {},
-            birthdays: Array.isArray(parsed.birthdays) ? parsed.birthdays : []
+            ...defaultState(),
+            ...parsed,
+            settings: { ...defaultState().settings, ...(parsed.settings || {}) }
           };
         } catch (e) {
-          return { updatedAt: Date.now(), tasks: [], shifts: {}, birthdays: [] };
+          return defaultState();
         }
       }
-
-      function loadSecrets() {
+      function saveState() {
         try {
-          const raw = localStorage.getItem(SECRETS_KEY);
-          if (!raw) return { githubToken: '', gistId: '', ntfyTopic: '', autoPush: true, lastSyncAt: 0 };
-          const parsed = JSON.parse(raw);
-          return {
-            githubToken: parsed.githubToken || '',
-            gistId: parsed.gistId || '',
-            ntfyTopic: parsed.ntfyTopic || '',
-            autoPush: parsed.autoPush !== undefined ? Boolean(parsed.autoPush) : true,
-            lastSyncAt: parsed.lastSyncAt || 0
-          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          return { githubToken: '', gistId: '', ntfyTopic: '', autoPush: true, lastSyncAt: 0 };
+          showToast('儲存失敗：瀏覽器空間不足');
         }
       }
 
-      let state = loadState();
-      let secrets = loadSecrets();
-      let currentDate = todayKey;
-      let activeTab = 'schedule';
-      let selectedPriority = 'medium';
-      let editingTaskId = null;
-
-      let shiftSelectedDate = todayKey;
-      let shiftCalendarMonth = parseDateKey(todayKey);
-      const sessionQuoteOverrides = {};
-
-      let isSyncing = false;
-      let autoSyncTimer = null;
-
-      function saveSecrets() {
-        try { localStorage.setItem(SECRETS_KEY, JSON.stringify(secrets)); } catch (e) {}
+      /* ================= 日期工具 ================= */
+      function formatKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      function parseKey(k) {
+        const [y, m, d] = k.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function addDays(k, delta) {
+        const d = parseKey(k);
+        d.setDate(d.getDate() + delta);
+        return formatKey(d);
+      }
+      function getWeekStartSunday(k) {
+        const d = parseKey(k);
+        d.setDate(d.getDate() - d.getDay());
+        return formatKey(d);
+      }
+      function shortMD(k) {
+        const [, m, d] = k.split('-').map(Number);
+        return `${m}/${d}`;
       }
 
-      function saveState(skipCloud = false) {
-        if (!skipCloud) state.updatedAt = Date.now();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      const todayKey = formatKey(new Date());
+      let selectedDate = todayKey;
+      let calMonth = parseKey(todayKey);
+      let sumMonth = parseKey(todayKey);
+      let selectedPrio = 'medium';
+      let summaryFilter = 'all';
+      let quoteOffset = 0;
 
-        if (!skipCloud && secrets.githubToken.trim()) {
-          clearTimeout(autoSyncTimer);
-          autoSyncTimer = setTimeout(() => syncWithGitHub({ silent: true }), 1200);
-        }
-      }
+      // 批次更表狀態
+      let batchPanelOpen = false;
+      let batchMode = 'tap';
+      let batchCursorDay = 1;
+      let batchDraft = {};
 
-      function showToast(msg, duration = 3000) {
-        const host = document.getElementById('toastHost');
-        const el = document.createElement('div');
-        el.className = 'animate-pop pointer-events-auto bg-[#5A4934] text-[#FAF8EF] text-xs font-medium px-4 py-3 rounded-2xl shadow-xl text-center leading-relaxed border border-[#D9AE6C]/50';
+      // Toast
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
         el.textContent = msg;
-        host.appendChild(el);
-        setTimeout(() => { if (el.parentNode) el.remove(); }, duration);
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
       }
 
-      // ==========================================
-      // 3. 每日便利貼（固定每日一句 + 隨機切換）
-      // ==========================================
-      function getDeterministicQuoteIndex(dateStr) {
-        let hash = 2166136261;
-        for (let i = 0; i < dateStr.length; i++) {
-          hash ^= dateStr.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        return Math.abs(hash) % DAILY_QUOTES.length;
+      /* ================= 睡眠計算（純二元制） ================= */
+      function calcSegmentHours(start, end) {
+        if (!start || !end) return 0;
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        if (isNaN(sh) || isNaN(eh)) return 0;
+        let mins = (eh * 60 + em) - (sh * 60 + sm);
+        if (mins <= 0) mins += 24 * 60;
+        return mins / 60;
       }
 
-      function renderDailyStickyNote() {
-        const idx = sessionQuoteOverrides[currentDate] !== undefined
-          ? sessionQuoteOverrides[currentDate]
-          : getDeterministicQuoteIndex(currentDate);
-        const q = DAILY_QUOTES[idx] || DAILY_QUOTES[0];
-        document.getElementById('quoteCategoryBadge').textContent = q.category;
-        document.getElementById('dailyQuoteText').textContent = q.text;
-      }
-
-      // ==========================================
-      // 4. 隨手記智能解析（日期 + 選填時間，不自動排程）
-      // ==========================================
-      function parseSingleLineTask(rawText, fallbackDate) {
-        let text = rawText.trim();
-        let targetDate = fallbackDate;
-        let time = '';
-        const baseYear = parseDateKey(fallbackDate).getFullYear();
-
-        // 1) YYYY/MM/DD or YYYY-MM-DD
-        const fullDateMatch = text.match(/(?:^|\s)(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?=\s|$|[^\d\/\-])/);
-        if (fullDateMatch) {
-          const y = parseInt(fullDateMatch[1], 10);
-          const m = parseInt(fullDateMatch[2], 10);
-          const d = parseInt(fullDateMatch[3], 10);
-          const dt = new Date(y, m - 1, d);
-          if (dt.getFullYear() === y && dt.getMonth() + 1 === m && dt.getDate() === d) {
-            targetDate = formatDateKey(dt);
-            text = text.replace(fullDateMatch[0], ' ').trim();
+      function getSleepInfo(dateKey) {
+        const segs = state.sleep[dateKey] || [];
+        let total = 0;
+        let hasValid = false;
+        segs.forEach(s => {
+          if (s.start && s.end) {
+            total += calcSegmentHours(s.start, s.end);
+            hasValid = true;
           }
-        } else {
-          // 2) M月D日 / M月D號
-          const zhMatch = text.match(/(?:^|\s)(\d{1,2})月(\d{1,2})[日號]/);
-          if (zhMatch) {
-            const m = parseInt(zhMatch[1], 10);
-            const d = parseInt(zhMatch[2], 10);
-            const dt = new Date(baseYear, m - 1, d);
-            if (dt.getMonth() + 1 === m && dt.getDate() === d) {
-              targetDate = formatDateKey(dt);
-              text = text.replace(zhMatch[0], ' ').trim();
-            }
-          } else {
-            // 3) 香港格式 DD/MM（例如 17/12 -> 12月17日）
-            const dmMatch = text.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$|[^\d\/])/);
-            if (dmMatch) {
-              const day = parseInt(dmMatch[1], 10);
-              const month = parseInt(dmMatch[2], 10);
-              if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-                const dt = new Date(baseYear, month - 1, day);
-                if (dt.getMonth() + 1 === month && dt.getDate() === day) {
-                  targetDate = formatDateKey(dt);
-                  text = text.replace(dmMatch[0], ' ').trim();
-                }
+        });
+        const threshold = Number(state.settings.sleepThreshold) || 5.5;
+        const isFatigue = hasValid && total < threshold;
+        return { segs, total, hasValid, isFatigue, threshold };
+      }
+
+      /* ================= 月經預測邏輯 ================= */
+      function getPeriodPrediction() {
+        const days = Object.keys(state.periods).filter(k => state.periods[k] > 0).sort();
+        if (!days.length) return null;
+
+        // 找出每次經期開始日（間隔 > 7 天視為新週期）
+        const starts = [days[0]];
+        for (let i = 1; i < days.length; i++) {
+          const diff = (parseKey(days[i]) - parseKey(days[i - 1])) / 86400000;
+          if (diff > 7) starts.push(days[i]);
+        }
+
+        let avgCycle = Number(state.settings.cycleLength) || 28;
+        if (starts.length >= 2) {
+          let sum = 0;
+          for (let i = 1; i < starts.length; i++) {
+            sum += (parseKey(starts[i]) - parseKey(starts[i - 1])) / 86400000;
+          }
+          avgCycle = Math.round(sum / (starts.length - 1));
+        }
+
+        const lastStart = starts[starts.length - 1];
+        const nextStart = addDays(lastStart, avgCycle);
+        const pLen = Number(state.settings.periodLength) || 5;
+        const predictedSet = new Set();
+        for (let i = 0; i < pLen; i++) predictedSet.add(addDays(nextStart, i));
+
+        const daysUntil = Math.round((parseKey(nextStart) - parseKey(todayKey)) / 86400000);
+        return { lastStart, nextStart, avgCycle, predictedSet, daysUntil };
+      }
+
+      /* ================= 12 條規則自動排程引擎 ================= */
+      function isDayBlockedForRitual(dateKey) {
+        const sh = state.shifts[dateKey] || '';
+        const sleep = getSleepInfo(dateKey);
+        return sh === 'A' || !!state.outings[dateKey] || sleep.isFatigue;
+      }
+
+      function getShiftContext(dateKey) {
+        const sh = state.shifts[dateKey] || '';
+        const prev1 = state.shifts[addDays(dateKey, -1)] || '';
+        const prev2 = state.shifts[addDays(dateKey, -2)] || '';
+        const next1 = state.shifts[addDays(dateKey, 1)] || '';
+
+        const isPtoA = sh === 'A' && prev1 === 'P';
+        const isOtoA = sh === 'A' && prev1 === 'O';
+        const isTripleA2nd = sh === 'A' && prev1 === 'A' && next1 === 'A';
+        const isNFirstO = sh === 'O' && prev1 === 'N';
+        const isNormalO = sh === 'O' && !isNFirstO;
+        const isNormalA = sh === 'A' && !isPtoA && !isOtoA && !isTripleA2nd;
+
+        let specialTag = '';
+        if (isPtoA) specialTag = 'P接A';
+        else if (isOtoA) specialTag = 'O接A';
+        else if (isTripleA2nd) specialTag = '連3A第2日';
+        else if (isNFirstO) specialTag = 'N後首O';
+
+        return { sh, isPtoA, isOtoA, isTripleA2nd, isNFirstO, isNormalO, isNormalA, specialTag };
+      }
+
+      function computeWeekPlan(weekStartSunday) {
+        const days = [];
+        for (let i = 0; i < 7; i++) days.push(addDays(weekStartSunday, i));
+
+        let aCount = 0;
+        const normalODays = [];
+        const normalADays = [];
+
+        days.forEach(k => {
+          const ctx = getShiftContext(k);
+          if (ctx.sh === 'A') aCount++;
+          const outing = !!state.outings[k];
+          const fatigue = getSleepInfo(k).isFatigue;
+          if (!outing && !fatigue) {
+            if (ctx.isNormalO) normalODays.push(k);
+            if (ctx.isNormalA) normalADays.push(k);
+          }
+        });
+
+        // Rule 7: >=3 A-shifts -> quota 4; <3 A-shifts -> quota 5
+        const quota = aCount >= 3 ? 4 : 5;
+
+        // Rule 9: Gym allocation (max 2/week, NEVER consecutive days)
+        const gymDays = new Set();
+        const isAdjToGym = (k) => gymDays.has(addDays(k, -1)) || gymDays.has(addDays(k, 1));
+
+        // Priority 1: Normal O days (prefer non-consecutive)
+        for (const k of normalODays) {
+          if (gymDays.size >= 2) break;
+          if (!isAdjToGym(k)) gymDays.add(k);
+        }
+        // Priority 2: Normal A days if < 2
+        for (const k of normalADays) {
+          if (gymDays.size >= 2) break;
+          if (!isAdjToGym(k)) gymDays.add(k);
+        }
+
+        const dayPlans = {};
+        days.forEach(k => {
+          const ctx = getShiftContext(k);
+          const outing = !!state.outings[k];
+          const fatigue = getSleepInfo(k).isFatigue;
+          const h = state.habits[k] || {};
+
+          let charting = null; // 'raw' | 'dead' | null
+          let chartingNote = '';
+          let gym = false;
+          let yoga = false;
+
+          if (!outing && !fatigue) {
+            if (ctx.isNormalO) {
+              charting = 'raw';
+              chartingNote = '生圖 45m（寫清 OCO 虛擬單）';
+              if (gymDays.has(k)) gym = true;
+            } else if (ctx.isNFirstO) {
+              charting = 'dead';
+              chartingNote = '死圖 45m（N後首O 上限死圖）';
+            } else if (ctx.sh === 'P') {
+              charting = 'dead';
+              chartingNote = '11:00–12:00 死圖 45m（不塞運動/看片）';
+            } else if (ctx.sh === 'N') {
+              if (h.nDowngrade) {
+                charting = 'dead';
+                chartingNote = '死圖 45m（N更眼瞓降級・禁滑手機）';
+              } else {
+                charting = 'raw';
+                chartingNote = '生圖 45m（凌晨工作後即做・禁滑手機）';
               }
+            } else if (ctx.isPtoA || ctx.isOtoA) {
+              yoga = true;
+            } else if (ctx.isTripleA2nd) {
+              yoga = true;
+            } else if (ctx.isNormalA) {
+              if (gymDays.has(k)) gym = true;
             }
           }
-        }
 
-        // 4) 選填時間（HH:MM 或 4 位數 HHMM），無寫留空
-        const colonMatch = text.match(/(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?=\s|$|[^\d:])/);
-        if (colonMatch) {
-          time = `${String(colonMatch[1]).padStart(2, '0')}:${colonMatch[2]}`;
-          text = text.replace(colonMatch[0], ' ').trim();
+          // Rule 11: 複盤（週六優先，遇A/出街/極攰順延週日）& 周部署（週日，遇A/出街/極攰順延週一）
+          const dow = parseKey(k).getDay();
+          let satReview = false;
+          let satReviewNote = '';
+          let sunPlan = false;
+          let sunPlanNote = '';
+
+          if (dow === 6 && !isDayBlockedForRitual(k)) {
+            satReview = true;
+            satReviewNote = '優先・檢視本週交易與 OCO 執行';
+          } else if (dow === 0) {
+            if (isDayBlockedForRitual(addDays(k, -1))) {
+              satReview = true;
+              satReviewNote = '優先・自週六自動順延至今日';
+            }
+            if (!isDayBlockedForRitual(k)) {
+              sunPlan = true;
+              sunPlanNote = '寫周報 & 對齊下週更表主項';
+            }
+          } else if (dow === 1) {
+            if (isDayBlockedForRitual(addDays(k, -1))) {
+              sunPlan = true;
+              sunPlanNote = '自週日自動順延至今日';
+            }
+          }
+
+          dayPlans[k] = {
+            ...ctx,
+            outing,
+            fatigue,
+            charting,
+            chartingNote,
+            gym,
+            yoga,
+            satReview,
+            satReviewNote,
+            sunPlan,
+            sunPlanNote
+          };
+        });
+
+        return { weekStartSunday, days, aCount, quota, dayPlans };
+      }
+
+      function getDayCompletedTradingCounts(dateKey) {
+        const h = state.habits[dateKey] || {};
+        const raw = (h.raw ? 1 : 0) + (Number(h.bonusRaw) || 0);
+        const dead = (h.dead ? 1 : 0) + (Number(h.bonusDead) || 0);
+        return { raw, dead, total: raw + dead };
+      }
+
+      function getConsecutiveMissedTrainableDays(upToDateKey) {
+        let missed = 0;
+        let cur = addDays(upToDateKey, -1);
+        for (let i = 0; i < 14; i++) {
+          const ctx = getShiftContext(cur);
+          const outing = !!state.outings[cur];
+          const fatigue = getSleepInfo(cur).isFatigue;
+          const isTrainable = ['P', 'N', 'O'].includes(ctx.sh) && !outing && !fatigue;
+          if (isTrainable) {
+            const done = getDayCompletedTradingCounts(cur).total > 0;
+            if (done) break;
+            missed++;
+          }
+          cur = addDays(cur, -1);
+        }
+        return missed;
+      }
+
+      /* ================= 渲染 TAB 1: 今日 ================= */
+      function renderToday() {
+        const dObj = parseKey(selectedDate);
+        document.getElementById('todayDateLabel').textContent =
+          `${dObj.getFullYear()}年${dObj.getMonth() + 1}月${dObj.getDate()}日 (週${WEEKDAYS[dObj.getDay()]})`;
+
+        const weekStart = getWeekStartSunday(selectedDate);
+        const weekPlan = computeWeekPlan(weekStart);
+        const plan = weekPlan.dayPlans[selectedDate];
+
+        // 班別徽章
+        const badge = document.getElementById('todayShiftBadge');
+        if (plan.sh && SHIFT_META[plan.sh]) {
+          badge.textContent = SHIFT_META[plan.sh].label;
+          badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${SHIFT_META[plan.sh].cls}`;
         } else {
-          const fourDigitMatch = text.match(/(?:^|\s)([01]\d|2[0-3])([0-5]\d)(?=\s|$|[^\d])/);
-          if (fourDigitMatch) {
-            time = `${fourDigitMatch[1]}:${fourDigitMatch[2]}`;
-            text = text.replace(fourDigitMatch[0], ' ').trim();
-          }
+          badge.textContent = '未排班';
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452]';
         }
 
-        const cleanTitle = text.replace(/\s+/g, ' ').trim() || rawText.trim();
-        return { date: targetDate, title: cleanTitle, time };
+        const spTag = document.getElementById('todaySpecialTag');
+        if (plan.specialTag) {
+          spTag.textContent = plan.specialTag;
+          spTag.classList.remove('hidden');
+        } else {
+          spTag.classList.add('hidden');
+        }
+
+        // 出街約會開關
+        const outingBtn = document.getElementById('outingToggleBtn');
+        const outingTxt = document.getElementById('outingStateText');
+        if (plan.outing) {
+          outingBtn.className = 'min-h-[34px] px-3 rounded-xl border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728] text-xs font-bold transition active:scale-95 flex items-center gap-1.5';
+          outingTxt.textContent = '開';
+          outingTxt.className = 'text-[10px] px-1.5 py-0.5 rounded-md bg-[#4A3728] text-[#FAF8EF]';
+        } else {
+          outingBtn.className = 'min-h-[34px] px-3 rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452] text-xs font-bold transition active:scale-95 flex items-center gap-1.5';
+          outingTxt.textContent = '關';
+          outingTxt.className = 'text-[10px] px-1.5 py-0.5 rounded-md bg-[#E7D9BD] text-[#4A3728]';
+        }
+
+        renderAlertBanners();
+        renderDailyQuote();
+        renderSleepClock();
+        renderPeriodSelector();
+        renderDailyMissions(weekPlan, plan);
+        renderPriorityButtons();
+        renderTodayTasks();
       }
 
-      // ==========================================
-      // 5. 當日行程（含自動延續）與嚴格排序
-      // ==========================================
-      function getVisibleTasksForDate(dateKey) {
-        const list = [];
-        state.tasks.forEach(task => {
-          if (task.date === dateKey) {
-            list.push({ task, isCarryover: false });
-          } else if (task.date < dateKey) {
-            if (!task.completed || (task.completedDate && task.completedDate >= dateKey)) {
-              list.push({ task, isCarryover: true });
+      function renderAlertBanners() {
+        const box = document.getElementById('alertBanners');
+        box.innerHTML = '';
+        const alerts = [];
+
+        // 經期預測提醒（3天內）
+        const pred = getPeriodPrediction();
+        if (pred && pred.daysUntil >= 0 && pred.daysUntil <= 3) {
+          const msg = pred.daysUntil === 0
+            ? `🩸 經期預測提醒：預計今日來經（平均週期 ${pred.avgCycle} 天）`
+            : `🩸 經期預測提醒：預計 ${pred.daysUntil} 天後（${shortMD(pred.nextStart)}）來經`;
+          alerts.push({ bg: 'bg-[#FFF0F3] border-[#E08A9B] text-[#8C3649]', text: msg });
+        }
+
+        // 生日提醒（今日或未來 3 天）
+        const curMD = `${String(parseKey(selectedDate).getMonth() + 1).padStart(2, '0')}/${String(parseKey(selectedDate).getDate()).padStart(2, '0')}`;
+        state.birthdays.forEach(b => {
+          if (b.mmdd === curMD) {
+            alerts.push({ bg: 'bg-[#F7DE9C] border-[#D9AE6C] text-[#4A3728]', text: `🎂 生日提醒：今日係 ${b.name} 生日！` });
+          }
+        });
+
+        if (!alerts.length) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        alerts.forEach(a => {
+          const div = document.createElement('div');
+          div.className = `rounded-2xl border px-3.5 py-2 text-xs font-bold ${a.bg}`;
+          div.textContent = a.text;
+          box.appendChild(div);
+        });
+      }
+
+      function renderDailyQuote() {
+        const hash = selectedDate.split('-').reduce((acc, v) => acc * 31 + Number(v), 7);
+        const idx = Math.abs(hash + quoteOffset) % QUOTES.length;
+        document.getElementById('dailyQuoteText').textContent = QUOTES[idx];
+      }
+
+      function renderSleepClock() {
+        const info = getSleepInfo(selectedDate);
+        const segs = info.segs.length ? info.segs : [{ start: '', end: '' }];
+
+        const badge = document.getElementById('sleepStatusBadge');
+        const totalEl = document.getElementById('sleepTotalLabel');
+
+        if (!info.hasValid) {
+          badge.textContent = '🟢 正常執行';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F4EA] text-[#276749]';
+          totalEl.textContent = '未輸入';
+        } else if (info.isFatigue) {
+          badge.textContent = `🔴 極攰保護日 (<${info.threshold}h)`;
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FDE8E8] text-[#9B1C1C]';
+          totalEl.textContent = `總計 ${info.total.toFixed(1)} 小時`;
+        } else {
+          badge.textContent = '🟢 正常執行';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F4EA] text-[#276749]';
+          totalEl.textContent = `總計 ${info.total.toFixed(1)} 小時`;
+        }
+
+        const list = document.getElementById('sleepSegmentsList');
+        list.innerHTML = '';
+        segs.forEach((seg, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          const dur = (seg.start && seg.end) ? `${calcSegmentHours(seg.start, seg.end).toFixed(1)}h` : '--';
+          row.innerHTML = `
+            <span class="text-[11px] font-bold text-[#7D6452] w-10 shrink-0">${idx === 0 ? '主睡' : '補眠' + idx}</span>
+            <input type="time" value="${seg.start || ''}" data-idx="${idx}" data-field="start" class="sleep-input flex-1 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-2 py-1.5 text-xs text-[#4A3728]" />
+            <span class="text-xs text-[#7D6452]">→</span>
+            <input type="time" value="${seg.end || ''}" data-idx="${idx}" data-field="end" class="sleep-input flex-1 rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] px-2 py-1.5 text-xs text-[#4A3728]" />
+            <span class="text-[11px] font-bold text-[#7D6452] w-9 text-right">${dur}</span>
+            ${idx > 0 ? `<button type="button" data-del-sleep="${idx}" class="w-7 h-7 rounded-lg bg-[#FAF8EF] border border-[#E7D9BD] text-xs text-[#7D6452]">✕</button>` : ''}
+          `;
+          list.appendChild(row);
+        });
+
+        list.querySelectorAll('.sleep-input').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const i = Number(e.target.dataset.idx);
+            const f = e.target.dataset.field;
+            if (!state.sleep[selectedDate] || !state.sleep[selectedDate].length) {
+              state.sleep[selectedDate] = [{ start: '', end: '' }];
             }
-          }
-        });
-
-        // 嚴格按重要程度排序（高 1 -> 中 2 -> 低 3），同級內有時間先按時間順序，無時間排後
-        list.sort((a, b) => {
-          const wa = PRIORITY_WEIGHT[a.task.priority] ?? 2;
-          const wb = PRIORITY_WEIGHT[b.task.priority] ?? 2;
-          if (wa !== wb) return wa - wb;
-
-          const hasTimeA = Boolean(a.task.time);
-          const hasTimeB = Boolean(b.task.time);
-          if (hasTimeA && hasTimeB) return a.task.time.localeCompare(b.task.time);
-          if (hasTimeA && !hasTimeB) return -1;
-          if (!hasTimeA && hasTimeB) return 1;
-
-          return a.task.date.localeCompare(b.task.date);
-        });
-        return list;
-      }
-
-      // ==========================================
-      // 6. ntfy 推播通知（JSON Payload）
-      // ==========================================
-      async function sendNtfyPush({ title, message, delay = null, silent = false }) {
-        const topic = (secrets.ntfyTopic || '').trim();
-        if (!topic) {
-          if (!silent) {
-            showToast('請先喺「⚙️ 設定」輸入 ntfy 頻道名稱');
-            openSettingsModal();
-          }
-          return false;
-        }
-        try {
-          const payload = { topic, title: title || 'Daily Schedule', message: message || '' };
-          if (delay) payload.delay = String(delay);
-          const res = await fetch('https://ntfy.sh', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            state.sleep[selectedDate][i][f] = e.target.value;
+            saveState();
+            renderToday();
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return true;
-        } catch (err) {
-          if (!silent) showToast(`推播發送失敗：${err.message}`);
-          return false;
-        }
+        });
+
+        list.querySelectorAll('[data-del-sleep]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.delSleep);
+            if (state.sleep[selectedDate]) {
+              state.sleep[selectedDate].splice(i, 1);
+              saveState();
+              renderToday();
+            }
+          });
+        });
       }
 
-      async function schedulePushForTask(task, silent = false) {
-        let delayTs = null;
-        if (task.time) {
-          const [y, m, d] = task.date.split('-').map(Number);
-          const [hh, mm] = task.time.split(':').map(Number);
-          const dt = new Date(y, m - 1, d, hh, mm, 0);
-          if (dt.getTime() > Date.now() + 15000) {
-            delayTs = Math.floor(dt.getTime() / 1000);
+      function renderPeriodSelector() {
+        const flow = state.periods[selectedDate] || 0;
+        document.querySelectorAll('.period-btn').forEach(btn => {
+          const val = Number(btn.dataset.flow);
+          if (val === flow) {
+            btn.className = 'period-btn min-h-[34px] px-2.5 rounded-xl border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728] text-xs font-bold transition active:scale-95';
+          } else {
+            btn.className = 'period-btn min-h-[34px] px-2.5 rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452] text-xs font-bold transition active:scale-95';
+          }
+        });
+      }
+
+      function renderDailyMissions(weekPlan, plan) {
+        // 本週進度計算
+        let weekTrading = 0;
+        let weekGym = 0;
+        weekPlan.days.forEach(k => {
+          weekTrading += getDayCompletedTradingCounts(k).total;
+          if (state.habits[k]?.gym) weekGym++;
+        });
+
+        document.getElementById('weekTradingText').textContent = `${weekTrading} / ${weekPlan.quota}`;
+        document.getElementById('weekTradingBar').style.width = `${Math.min(100, (weekTrading / weekPlan.quota) * 100)}%`;
+        document.getElementById('weekGymText').textContent = `${weekGym} / 2`;
+        document.getElementById('weekGymBar').style.width = `${Math.min(100, (weekGym / 2) * 100)}%`;
+
+        // 連漏兩日警示燈
+        const missed = getConsecutiveMissedTrainableDays(selectedDate);
+        const streakEl = document.getElementById('missedStreakBadge');
+        if (missed >= 2) {
+          streakEl.textContent = `🚨 已連漏 ${missed} 日可練日！今日務必補課`;
+          streakEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FDE8E8] text-[#9B1C1C]';
+          streakEl.classList.remove('hidden');
+        } else if (missed === 1) {
+          streakEl.textContent = '⚠️ 上一可練日漏課，今日建議補死圖';
+          streakEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F7DE9C] text-[#4A3728]';
+          streakEl.classList.remove('hidden');
+        } else {
+          streakEl.classList.add('hidden');
+        }
+
+        const h = state.habits[selectedDate] || {};
+        const list = document.getElementById('todayMissionList');
+        list.innerHTML = '';
+
+        if (plan.outing) {
+          list.innerHTML = '<div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-3 text-xs font-bold text-[#7D6452]">🥂 今日為出街約會日，已自動取消每日任務，盡情放鬆！</div>';
+        } else if (plan.fatigue) {
+          list.innerHTML = '<div class="rounded-xl bg-[#FDE8E8]/70 border border-[#F8B4B4] p-3 text-xs font-bold text-[#9B1C1C]">🔴 極攰保護日（睡眠不足），今日免練圖與重訓、不計入欠課，優先回血！</div>';
+        } else {
+          const items = [];
+          if (plan.satReview) {
+            items.push({ key: 'satReview', icon: '🔍', title: '複盤（優先）', desc: plan.satReviewNote, highlight: true });
+          }
+          if (plan.sunPlan) {
+            items.push({ key: 'sunPlan', icon: '📝', title: '周部署', desc: plan.sunPlanNote, highlight: true });
+          }
+          if (plan.charting === 'raw') {
+            items.push({ key: 'raw', icon: '📈', title: '生圖 45m', desc: plan.chartingNote, allowDowngrade: plan.sh === 'N' });
+          } else if (plan.charting === 'dead') {
+            items.push({ key: 'dead', icon: '📊', title: '死圖 45m', desc: plan.chartingNote, allowUpgrade: plan.sh === 'N' && h.nDowngrade });
+          }
+          if (plan.gym) {
+            items.push({ key: 'gym', icon: '🏋️', title: '增肌 Gym 90m', desc: plan.isNormalO ? '先完成生圖再去 Gym' : '15:30 放工直接去運動' });
+          }
+          if (plan.yoga) {
+            items.push({ key: 'yoga', icon: '🧘', title: '瑜伽（舒緩恢復）', desc: plan.specialTag ? `${plan.specialTag} 專屬安排` : '伸展放鬆' });
+          }
+
+          if (!items.length) {
+            list.innerHTML = '<div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-3 text-xs text-[#7D6452]">今日暫無排定硬任務（可按班別或下方按鈕自由記錄）。</div>';
+          } else {
+            items.forEach(item => {
+              const checked = !!h[item.key];
+              const row = document.createElement('div');
+              row.className = `rounded-xl p-2.5 border flex items-center justify-between gap-2 transition ${
+                checked ? 'bg-[#F4EBC1]/60 border-[#D9AE6C]' : (item.highlight ? 'bg-[#F7DE9C]/50 border-[#D9AE6C]' : 'bg-[#FAF8EF] border-[#E7D9BD]')
+              }`;
+              row.innerHTML = `
+                <label class="flex items-start gap-2.5 flex-1 cursor-pointer">
+                  <input type="checkbox" ${checked ? 'checked' : ''} data-mission="${item.key}" class="mission-chk mt-0.5 w-4 h-4 accent-[#D9AE6C]" />
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold ${checked ? 'line-through text-[#7D6452]' : 'text-[#4A3728]'}">${item.icon} ${item.title}</div>
+                    <div class="text-[11px] text-[#7D6452]">${item.desc}</div>
+                  </div>
+                </label>
+                ${item.allowDowngrade ? '<button type="button" id="nDowngradeBtn" class="shrink-0 px-2 py-1 rounded-lg bg-[#F4EBC1] border border-[#D9AE6C] text-[10px] font-bold text-[#4A3728]">太眼瞓改死圖 45m</button>' : ''}
+                ${item.allowUpgrade ? '<button type="button" id="nUpgradeBtn" class="shrink-0 px-2 py-1 rounded-lg bg-[#FAF8EF] border border-[#E7D9BD] text-[10px] font-bold text-[#7D6452]">改回生圖 45m</button>' : ''}
+              `;
+              list.appendChild(row);
+            });
+
+            list.querySelectorAll('.mission-chk').forEach(chk => {
+              chk.addEventListener('change', (e) => {
+                const k = e.target.dataset.mission;
+                if (!state.habits[selectedDate]) state.habits[selectedDate] = {};
+                state.habits[selectedDate][k] = e.target.checked;
+                saveState();
+                renderToday();
+              });
+            });
+
+            const downBtn = document.getElementById('nDowngradeBtn');
+            if (downBtn) {
+              downBtn.addEventListener('click', () => {
+                if (!state.habits[selectedDate]) state.habits[selectedDate] = {};
+                state.habits[selectedDate].nDowngrade = true;
+                state.habits[selectedDate].raw = false;
+                saveState();
+                renderToday();
+              });
+            }
+            const upBtn = document.getElementById('nUpgradeBtn');
+            if (upBtn) {
+              upBtn.addEventListener('click', () => {
+                if (!state.habits[selectedDate]) state.habits[selectedDate] = {};
+                state.habits[selectedDate].nDowngrade = false;
+                state.habits[selectedDate].dead = false;
+                saveState();
+                renderToday();
+              });
+            }
           }
         }
-        const timeStr = task.time ? task.time : '待辦提醒';
 
-        const ok = await sendNtfyPush({
-          title: `⏰ Daily Schedule (${formatDM(task.date)} ${timeStr})`,
-          message: task.title,
-          delay: delayTs,
-          silent
+        // 順序提醒：有未完成練圖時提示培訓片順序
+        const hasUnfinishedCharting = (plan.charting === 'raw' && !h.raw) || (plan.charting === 'dead' && !h.dead);
+        document.getElementById('videoOrderHint').classList.toggle('hidden', !hasUnfinishedCharting);
+
+        // 額外打卡按鈕狀態（複盤 / 培訓片 / 瑜伽 / 閱讀）
+        document.querySelectorAll('.extra-habit-btn').forEach(btn => {
+          const k = btn.dataset.extra;
+          const active = !!h[k];
+          btn.className = active
+            ? 'extra-habit-btn min-h-[34px] px-2.5 rounded-xl border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728] text-xs font-bold transition active:scale-95'
+            : 'extra-habit-btn min-h-[34px] px-2.5 rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452] text-xs font-bold transition active:scale-95';
         });
-        if (ok && !silent) {
-          showToast(delayTs
-            ? `🔔 已預約通知！將於 ${formatMonthDayZh(task.date)} ${task.time} 提醒你`
-            : '🔔 已立即發送通知到你的 iPhone！');
+
+        // 加練標籤
+        const chips = document.getElementById('bonusLoggedChips');
+        chips.innerHTML = '';
+        if ((h.bonusRaw || 0) > 0) {
+          chips.innerHTML += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F7DE9C] text-[11px] font-bold text-[#4A3728]">加練生圖 ×${h.bonusRaw} <button type="button" data-dec="bonusRaw" class="ml-0.5 text-[#7D6452]">✕</button></span>`;
         }
+        if ((h.bonusDead || 0) > 0) {
+          chips.innerHTML += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F4EBC1] text-[11px] font-bold text-[#4A3728]">加練死圖 ×${h.bonusDead} <button type="button" data-dec="bonusDead" class="ml-0.5 text-[#7D6452]">✕</button></span>`;
+        }
+        chips.querySelectorAll('[data-dec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.dec;
+            if (state.habits[selectedDate] && state.habits[selectedDate][k] > 0) {
+              state.habits[selectedDate][k]--;
+              saveState();
+              renderToday();
+            }
+          });
+        });
       }
 
-      // ==========================================
-      // 7. GitHub Secret Gist 雲端同步
-      // ==========================================
-      function updateSyncUI() {
-        const iconEl = document.getElementById('syncQuickIcon');
-        const textEl = document.getElementById('syncQuickText');
-        const dotEl = document.getElementById('syncStatusDot');
-        const detailEl = document.getElementById('syncDetailText');
-        const hasToken = Boolean(secrets.githubToken.trim());
-
-        if (isSyncing) {
-          iconEl.textContent = '🔄';
-          textEl.textContent = '同步中';
-          dotEl.className = 'w-2 h-2 rounded-full bg-[#D9AE6C] animate-pulse';
-          detailEl.textContent = '正在連線 GitHub 雲端...';
-          return;
-        }
-        if (!hasToken) {
-          iconEl.textContent = '☁️';
-          textEl.textContent = '同步';
-          dotEl.className = 'w-2 h-2 rounded-full bg-[#E7D9BD]';
-          detailEl.textContent = '尚未設定 GitHub Token';
-          return;
-        }
-        iconEl.textContent = '☁️';
-        textEl.textContent = '已同步';
-        dotEl.className = 'w-2 h-2 rounded-full bg-[#6E8B5E]';
-        if (secrets.lastSyncAt) {
-          const dt = new Date(secrets.lastSyncAt);
-          const hh = String(dt.getHours()).padStart(2, '0');
-          const mm = String(dt.getMinutes()).padStart(2, '0');
-          detailEl.textContent = `上次同步：${dt.getMonth() + 1}/${dt.getDate()} ${hh}:${mm}`;
-        } else {
-          detailEl.textContent = '已設定 Token';
-        }
+      /* ================= 隨手記與今日行程（跨日自動延續） ================= */
+      function renderPriorityButtons() {
+        document.querySelectorAll('.prio-btn').forEach(btn => {
+          const p = btn.dataset.prio;
+          btn.className = p === selectedPrio
+            ? 'prio-btn min-h-[34px] px-3.5 rounded-xl border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728] text-xs font-bold transition active:scale-95'
+            : 'prio-btn min-h-[34px] px-3.5 rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452] text-xs font-bold transition active:scale-95';
+        });
       }
 
-      async function syncWithGitHub({ silent = false, pullOnly = false } = {}) {
-        const token = secrets.githubToken.trim();
-        if (!token || isSyncing) return;
+      function parseQuickLine(rawLine, fallbackDate) {
+        let text = rawLine.trim();
+        if (!text) return null;
+        let date = fallbackDate;
+        let time = '';
 
-        isSyncing = true;
-        updateSyncUI();
+        // 解析 DD/MM（香港格式，如 10/12 -> 12月10日）
+        const dateMatch = text.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$)/);
+        if (dateMatch) {
+          const d = Number(dateMatch[1]);
+          const m = Number(dateMatch[2]);
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            const y = parseKey(fallbackDate).getFullYear();
+            date = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            text = text.replace(dateMatch[0], ' ').trim();
+          }
+        }
 
-        const headers = {
-          'Authorization': `token ${token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
+        // 解析可選時間（15:00 / 9:30 / 1500）
+        const timeMatch = text.match(/(?:^|\s)(\d{1,2}:\d{2}|\d{4})(?=\s|$)/);
+        if (timeMatch) {
+          const tok = timeMatch[1];
+          let hh = 0, mm = 0;
+          if (tok.includes(':')) {
+            [hh, mm] = tok.split(':').map(Number);
+          } else {
+            hh = Number(tok.slice(0, 2));
+            mm = Number(tok.slice(2, 4));
+          }
+          if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+            time = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+            text = text.replace(timeMatch[0], ' ').trim();
+          }
+        }
+
+        if (!text) return null;
+        return {
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date,
+          text,
+          time,
+          priority: selectedPrio,
+          done: false,
+          doneDate: ''
+        };
+      }
+
+      function renderTodayTasks() {
+        // 今日事項 + 過往未完成自動延續事項
+        const items = state.tasks.filter(t => {
+          if (t.date === selectedDate) return true;
+          if (t.date < selectedDate && (!t.done || t.doneDate === selectedDate)) return true;
+          return false;
+        });
+
+        const prioRank = { high: 0, medium: 1, low: 2 };
+        items.sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (a.time && b.time) return a.time.localeCompare(b.time);
+          if (a.time && !b.time) return -1;
+          if (!a.time && b.time) return 1;
+          return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
+        });
+
+        document.getElementById('todayTaskCount').textContent = `${items.length} 項`;
+        const list = document.getElementById('todayTasksList');
+        list.innerHTML = '';
+
+        if (!items.length) {
+          list.innerHTML = '<div class="text-center py-5 text-xs text-[#7D6452]">今日暫時未有行程，喺上面隨手記新增吧 ✍️</div>';
+          return;
+        }
+
+        const prioBadge = {
+          high: '<span class="px-1.5 py-0.5 rounded bg-[#FDE8E8] text-[#9B1C1C] text-[10px] font-bold">高</span>',
+          medium: '<span class="px-1.5 py-0.5 rounded bg-[#F7DE9C] text-[#4A3728] text-[10px] font-bold">中</span>',
+          low: '<span class="px-1.5 py-0.5 rounded bg-[#E7D9BD]/70 text-[#7D6452] text-[10px] font-bold">低</span>'
         };
 
-        try {
-          let gistId = secrets.gistId.trim();
-          let remoteGist = null;
-
-          if (gistId) {
-            const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
-            if (res.ok) remoteGist = await res.json();
-            else gistId = '';
-          }
-
-          if (!gistId) {
-            const listRes = await fetch('https://api.github.com/gists?per_page=100', { headers });
-            if (!listRes.ok) throw new Error(`GitHub 驗證失敗 (${listRes.status})`);
-            const gists = await listRes.json();
-            const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
-            if (found) {
-              gistId = found.id;
-              const detailRes = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
-              if (detailRes.ok) remoteGist = await detailRes.json();
-            }
-          }
-
-          let remoteData = null;
-          if (remoteGist && remoteGist.files && remoteGist.files[GIST_FILENAME]) {
-            try { remoteData = JSON.parse(remoteGist.files[GIST_FILENAME].content || '{}'); } catch (e) {}
-          }
-
-          const localUpdated = state.updatedAt || 0;
-          const remoteUpdated = (remoteData && remoteData.updatedAt) || 0;
-
-          if (pullOnly) {
-            if (!remoteData) {
-              if (!silent) showToast('雲端尚未找到備份資料');
-            } else {
-              state = {
-                updatedAt: remoteData.updatedAt || Date.now(),
-                tasks: Array.isArray(remoteData.tasks) ? remoteData.tasks : [],
-                shifts: remoteData.shifts && typeof remoteData.shifts === 'object' ? remoteData.shifts : {},
-                birthdays: Array.isArray(remoteData.birthdays) ? remoteData.birthdays : []
-              };
-              saveState(true);
-              renderAll();
-              if (!silent) showToast('☁️ 已從雲端拉取最新資料！');
-            }
-          } else if (remoteData && remoteUpdated > localUpdated) {
-            state = {
-              updatedAt: remoteData.updatedAt,
-              tasks: Array.isArray(remoteData.tasks) ? remoteData.tasks : [],
-              shifts: remoteData.shifts && typeof remoteData.shifts === 'object' ? remoteData.shifts : {},
-              birthdays: Array.isArray(remoteData.birthdays) ? remoteData.birthdays : []
-            };
-            saveState(true);
-            renderAll();
-            if (!silent) showToast('☁️ 已從雲端下載最新資料！');
-          } else {
-            const body = {
-              description: 'Daily Schedule Sync Data',
-              public: false,
-              files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
-            };
-            if (gistId) {
-              const patchRes = await fetch(`https://api.github.com/gists/${gistId}`, {
-                method: 'PATCH', headers, body: JSON.stringify(body)
-              });
-              if (!patchRes.ok) throw new Error(`上傳失敗 (${patchRes.status})`);
-            } else {
-              const postRes = await fetch('https://api.github.com/gists', {
-                method: 'POST', headers, body: JSON.stringify(body)
-              });
-              if (!postRes.ok) throw new Error(`建立 Gist 失敗 (${postRes.status})`);
-              const created = await postRes.json();
-              gistId = created.id;
-            }
-            if (!silent) showToast('☁️ 已同步至 GitHub 私人雲端！');
-          }
-
-          secrets.gistId = gistId;
-          secrets.lastSyncAt = Date.now();
-          saveSecrets();
-          const gistInput = document.getElementById('ghGistIdInput');
-          if (gistInput) gistInput.value = gistId;
-        } catch (err) {
-          if (!silent) showToast(`❌ 同步失敗：${err.message}`);
-        } finally {
-          isSyncing = false;
-          updateSyncUI();
-        }
-      }
-
-      // ==========================================
-      // 8. 畫面渲染
-      // ==========================================
-      function switchTab(tabName) {
-        activeTab = tabName;
-        ['schedule', 'shifts', 'birthdays'].forEach(t => {
-          const el = document.getElementById(`tab-${t}`);
-          if (el) el.classList.toggle('hidden', t !== tabName);
-        });
-        document.querySelectorAll('.main-tab-btn').forEach(btn => {
-          const isAct = btn.dataset.tab === tabName;
-          btn.className = isAct
-            ? 'main-tab-btn min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition bg-[#D9AE6C] text-[#4A3928] shadow-2xs'
-            : 'main-tab-btn min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition text-[#85725A] hover:bg-[#F4EBC1]/70';
-        });
-        if (tabName === 'shifts') renderShiftCalendar();
-        if (tabName === 'birthdays') renderBirthdayList();
-      }
-
-      function renderHeader() {
-        const daySet = new Set(state.tasks.map(t => t.date));
-        document.getElementById('statsBadge').textContent = `已記錄 ${daySet.size} 天・共 ${state.tasks.length} 項行程`;
-        document.getElementById('currentDateText').textContent = formatHeaderDate(currentDate);
-        document.getElementById('hiddenDatePicker').value = currentDate;
-        document.getElementById('viewingDateShort').textContent = currentDate === todayKey ? '今天' : formatMonthDayZh(currentDate);
-
-        // 當日班別 Pill
-        const shiftPill = document.getElementById('headerShiftPill');
-        const shiftCode = state.shifts[currentDate];
-        if (shiftCode && SHIFT_INFO[shiftCode]) {
-          const info = SHIFT_INFO[shiftCode];
-          shiftPill.textContent = info.full;
-          shiftPill.className = `min-h-[34px] px-3 rounded-xl text-xs font-bold border active:scale-95 transition shrink-0 ${info.cls}`;
-        } else {
-          shiftPill.className = 'hidden';
-        }
-
-        // 當日生日橫幅
-        const [, m, d] = currentDate.split('-').map(Number);
-        const todayBdays = state.birthdays.filter(b => b.month === m && b.day === d);
-        const bdayBanner = document.getElementById('birthdayBanner');
-        if (todayBdays.length > 0) {
-          const names = todayBdays.map(b => b.name).join('、');
-          document.getElementById('birthdayBannerText').textContent = `今天是 ${names} 的生日！🎉`;
-          bdayBanner.classList.remove('hidden');
-        } else {
-          bdayBanner.classList.add('hidden');
-        }
-
-        updateSyncUI();
-      }
-
-      function renderSchedule() {
-        const container = document.getElementById('taskListContainer');
-        container.innerHTML = '';
-
-        const items = getVisibleTasksForDate(currentDate);
-        const pendingCount = items.filter(x => !x.task.completed).length;
-        document.getElementById('pendingCountBadge').textContent = `${pendingCount} 項待辦`;
-
-        if (items.length === 0) {
-          container.innerHTML = `
-            <div class="rounded-2xl border-2 border-dashed border-[#E7D9BD] bg-[#FAF8EF] py-10 px-4 text-center space-y-1.5">
-              <div class="text-2xl">☕</div>
-              <div class="text-sm font-bold text-[#85725A]">這一天暫時未有行程</div>
-              <div class="text-xs text-[#85725A]/80">喺左邊「隨手記待辦事項」輸入即可輕鬆加入</div>
+        items.forEach(t => {
+          const isRollover = t.date < selectedDate;
+          const row = document.createElement('div');
+          row.className = `rounded-xl p-2.5 border flex items-start justify-between gap-2 ${
+            t.done ? 'bg-[#FAF8EF]/60 border-[#E7D9BD]/60 opacity-70' : 'bg-[#FAF8EF] border-[#E7D9BD]'
+          }`;
+          row.innerHTML = `
+            <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
+              <input type="checkbox" ${t.done ? 'checked' : ''} data-toggle-task="${t.id}" class="mt-0.5 w-4 h-4 accent-[#D9AE6C]" />
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="text-xs sm:text-sm font-medium break-words ${t.done ? 'line-through text-[#7D6452]' : 'text-[#4A3728]'}">${escapeHtml(t.text)}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${t.time ? `<span class="px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1E429F] text-[10px] font-bold">⏰ ${t.time}</span>` : ''}
+                  ${prioBadge[t.priority] || prioBadge.medium}
+                  ${isRollover ? `<span class="px-1.5 py-0.5 rounded bg-[#F4EBC1] text-[#7D6452] text-[10px] font-bold">↩️ ${shortMD(t.date)} 未完成</span>` : ''}
+                </div>
+              </div>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-task="${t.id}" class="px-2 py-1 rounded-lg bg-[#F4EBC1] text-[11px] font-bold text-[#4A3728]">修改</button>
+              <button type="button" data-ntfy-task="${t.id}" class="px-2 py-1 rounded-lg bg-[#FAF8EF] border border-[#E7D9BD] text-[11px]" title="推播提醒">🔔</button>
+              <button type="button" data-del-task="${t.id}" class="px-2 py-1 rounded-lg bg-[#FAF8EF] border border-[#E7D9BD] text-[11px] text-[#7D6452]">✕</button>
             </div>
           `;
-          return;
-        }
+          list.appendChild(row);
+        });
 
-        items.forEach(({ task, isCarryover }) => {
-          const pStyle = PRIORITY_STYLE[task.priority] || PRIORITY_STYLE.medium;
-
-          const card = document.createElement('div');
-          card.className = `rounded-2xl border p-3.5 transition ${
-            task.completed
-              ? 'bg-[#FAF8EF]/90 border-[#E7D9BD]/70 opacity-65'
-              : isCarryover
-                ? 'bg-[#F4EBC1]/35 border-[#E7D9BD] hover:bg-[#F4EBC1]/55'
-                : 'bg-[#FFFDF8] border-[#E7D9BD] hover:bg-[#F9F4DF]/60'
-          }`;
-
-          const row = document.createElement('div');
-          row.className = 'flex items-start justify-between gap-2.5';
-
-          // 左側：勾選圓圈 + 標籤與標題
-          const left = document.createElement('div');
-          left.className = 'flex items-start gap-3 min-w-0 flex-1';
-
-          const checkbox = document.createElement('button');
-          checkbox.type = 'button';
-          checkbox.ariaLabel = '切換完成狀態';
-          checkbox.className = `mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
-            task.completed
-              ? 'bg-[#D9AE6C] border-[#C69955] text-[#FFFDF8]'
-              : 'border-[#D9AE6C] bg-[#FAF8EF] hover:border-[#5A4934]'
-          }`;
-          checkbox.innerHTML = task.completed
-            ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
-            : '';
-
-          checkbox.addEventListener('click', () => {
-            task.completed = !task.completed;
-            task.completedDate = task.completed ? currentDate : null;
+        list.querySelectorAll('[data-toggle-task]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const t = state.tasks.find(x => x.id === chk.dataset.toggleTask);
+            if (!t) return;
+            t.done = chk.checked;
+            t.doneDate = chk.checked ? selectedDate : '';
             saveState();
-            renderAll();
-            if (task.completed && isCarryover) {
-              showToast(`已完成「${task.title}」，之後不會再自動延續`);
-            }
+            renderTodayTasks();
           });
+        });
 
-          const content = document.createElement('div');
-          content.className = 'min-w-0 flex-1 space-y-1.5';
+        list.querySelectorAll('[data-edit-task]').forEach(btn => {
+          btn.addEventListener('click', () => openEditTaskModal(btn.dataset.editTask));
+        });
 
-          const badges = document.createElement('div');
-          badges.className = 'flex flex-wrap items-center gap-1.5';
+        list.querySelectorAll('[data-ntfy-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = state.tasks.find(x => x.id === btn.dataset.ntfyTask);
+            if (t) sendNtfyNotification('Daily Schedule 提醒', `${t.time ? t.time + ' ' : ''}${t.text}`);
+          });
+        });
 
-          // 重要程度標籤
-          const prioEl = document.createElement('span');
-          prioEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold border';
-          prioEl.style.backgroundColor = pStyle.bg;
-          prioEl.style.color = pStyle.color;
-          prioEl.style.borderColor = pStyle.border;
-          prioEl.textContent = pStyle.text;
-          badges.appendChild(prioEl);
-
-          // 選填時間標籤（有寫時間才顯示）
-          if (task.time) {
-            const timeEl = document.createElement('span');
-            timeEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#F7DE9C] text-[#5A4934] border border-[#E7D9BD]';
-            timeEl.textContent = `🕒 ${task.time}`;
-            badges.appendChild(timeEl);
-          }
-
-          // 未完成自動延續標籤
-          if (isCarryover) {
-            const carryEl = document.createElement('span');
-            carryEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#F4EBC1] text-[#8A5A2B] border border-[#D9AE6C]';
-            carryEl.textContent = `↩️ ${formatDM(task.date)} 未完成`;
-            badges.appendChild(carryEl);
-          }
-
-          const titleEl = document.createElement('div');
-          titleEl.className = `text-sm sm:text-[15px] font-medium break-words leading-snug ${
-            task.completed ? 'line-through text-[#85725A]' : 'text-[#5A4934]'
-          }`;
-          titleEl.textContent = task.title;
-
-          content.appendChild(badges);
-          content.appendChild(titleEl);
-          left.appendChild(checkbox);
-          left.appendChild(content);
-
-          // 右側按鈕：🔔、修改、🗑️
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-1 shrink-0';
-
-          const bellBtn = document.createElement('button');
-          bellBtn.type = 'button';
-          bellBtn.title = '推播通知';
-          bellBtn.className = 'min-h-[34px] w-8 rounded-xl text-xs hover:bg-[#F4EBC1] active:scale-95 transition flex items-center justify-center';
-          bellBtn.textContent = '🔔';
-          bellBtn.addEventListener('click', () => schedulePushForTask(task, false));
-
-          const editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'min-h-[34px] px-2.5 rounded-xl text-xs font-bold text-[#5A4934] bg-[#F9F4DF] border border-[#E7D9BD] hover:bg-[#F7DE9C] active:scale-95 transition';
-          editBtn.textContent = '修改';
-          editBtn.addEventListener('click', () => openEditTaskModal(task));
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.title = '刪除';
-          delBtn.className = 'min-h-[34px] w-8 rounded-xl text-xs hover:bg-[#FBEAE2] active:scale-95 transition flex items-center justify-center';
-          delBtn.textContent = '🗑️';
-          delBtn.addEventListener('click', () => {
-            state.tasks = state.tasks.filter(t => t.id !== task.id);
+        list.querySelectorAll('[data-del-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter(x => x.id !== btn.dataset.delTask);
             saveState();
-            renderAll();
-            showToast(`已刪除「${task.title}」`);
+            renderTodayTasks();
+            showToast('已刪除事項');
           });
-
-          actions.appendChild(bellBtn);
-          actions.appendChild(editBtn);
-          actions.appendChild(delBtn);
-
-          row.appendChild(left);
-          row.appendChild(actions);
-          card.appendChild(row);
-          container.appendChild(card);
         });
       }
 
-      function renderShiftCalendar() {
-        const y = shiftCalendarMonth.getFullYear();
-        const m = shiftCalendarMonth.getMonth();
-        document.getElementById('calMonthTitle').textContent = `${y}年${m + 1}月`;
-        document.getElementById('shiftSelectedLabel').textContent = `已選日期：${formatHeaderDate(shiftSelectedDate)}`;
+      /* ================= 45 分鐘專注計時器 ================= */
+      let timerSeconds = 45 * 60;
+      let timerIsBreak = false;
+      let timerInterval = null;
 
-        const currentCode = state.shifts[shiftSelectedDate] || '';
-        document.querySelectorAll('.shift-pick-btn').forEach(btn => {
-          if (btn.dataset.shift === currentCode && currentCode !== '') {
-            btn.classList.add('ring-2', 'ring-[#5A4934]', 'ring-offset-1');
-          } else {
-            btn.classList.remove('ring-2', 'ring-[#5A4934]', 'ring-offset-1');
+      function updateTimerUI() {
+        const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+        const s = String(timerSeconds % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        document.getElementById('timerModeLabel').textContent = timerIsBreak
+          ? '☕ 5 分鐘休息中（企起身飲水、禁滑手機）'
+          : '⏱️ 45 分鐘專注鎖';
+      }
+
+      document.getElementById('timerStartBtn').addEventListener('click', () => {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          if (timerSeconds <= 0) {
+            if (!timerIsBreak) {
+              timerIsBreak = true;
+              timerSeconds = 5 * 60;
+              showToast('45 分鐘到！企起身飲水休息 5 分鐘（禁滑手機）');
+            } else {
+              clearInterval(timerInterval);
+              timerInterval = null;
+              timerIsBreak = false;
+              timerSeconds = 45 * 60;
+              showToast('休息結束，可決定是否加碼！');
+            }
           }
-        });
+          updateTimerUI();
+        }, 1000);
+      });
 
-        const grid = document.getElementById('shiftCalendarGrid');
+      document.getElementById('timerPauseBtn').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      });
+
+      document.getElementById('timerResetBtn').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerIsBreak = false;
+        timerSeconds = 45 * 60;
+        updateTimerUI();
+      });
+
+      /* ================= 渲染 TAB 2: 月曆與批次更表 ================= */
+      function initBatchDraftForMonth() {
+        const y = calMonth.getFullYear(), m = calMonth.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        batchDraft = {};
+        const arr = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const sh = state.shifts[k] || '';
+          batchDraft[k] = sh;
+          arr.push(sh || '-');
+        }
+        document.getElementById('batchRosterTextarea').value = arr.join(' ');
+        if (batchCursorDay > daysInMonth) batchCursorDay = 1;
+      }
+
+      function renderBatchTapGrid() {
+        const y = calMonth.getFullYear(), m = calMonth.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        document.getElementById('batchCursorLabel').textContent = `${m + 1}月${batchCursorDay}日`;
+
+        const grid = document.getElementById('batchDayGrid');
         grid.innerHTML = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const sh = batchDraft[k] || '';
+          const isCur = d === batchCursorDay;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `min-h-[42px] rounded-xl p-1 flex flex-col items-center justify-center text-[10px] font-bold transition ${
+            isCur ? 'ring-2 ring-[#4A3728] bg-[#F7DE9C] border border-[#D9AE6C]' : 'bg-[#FAF8EF] border border-[#E7D9BD]'
+          }`;
+          btn.innerHTML = `
+            <span class="text-[#7D6452] leading-none">${d}</span>
+            <span class="mt-0.5 px-1 rounded text-[10px] ${sh && SHIFT_META[sh] ? SHIFT_META[sh].cls : 'text-[#7D6452]/40'}">${sh || '·'}</span>
+          `;
+          btn.addEventListener('click', () => {
+            batchCursorDay = d;
+            renderBatchTapGrid();
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderCalendar() {
+        const y = calMonth.getFullYear(), m = calMonth.getMonth();
+        document.getElementById('calMonthTitle').textContent = `${y}年${m + 1}月`;
 
         const firstDay = new Date(y, m, 1).getDay();
         const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const pred = getPeriodPrediction();
+        const bdaySet = new Set(state.birthdays.map(b => b.mmdd));
+
+        // 預先計算覆蓋本月的週計劃
+        const weekCache = {};
+        const getPlan = (k) => {
+          const ws = getWeekStartSunday(k);
+          if (!weekCache[ws]) weekCache[ws] = computeWeekPlan(ws);
+          return weekCache[ws].dayPlans[k];
+        };
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
 
         for (let i = 0; i < firstDay; i++) {
           grid.appendChild(document.createElement('div'));
         }
 
         for (let d = 1; d <= daysInMonth; d++) {
-          const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const code = state.shifts[key];
-          const isSel = key === shiftSelectedDate;
-          const isToday = key === todayKey;
-          const hasTasks = state.tasks.some(t => t.date === key && !t.completed);
-          const hasBday = state.birthdays.some(b => b.month === m + 1 && b.day === d);
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const mmdd = `${String(m + 1).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+          const plan = getPlan(k);
+          const isToday = k === todayKey;
+          const isPred = pred && pred.predictedSet.has(k) && !(state.periods[k] > 0);
+          const hasTask = state.tasks.some(t => t.date === k);
+          const hasBday = bdaySet.has(mmdd);
+          const hasPeriod = (state.periods[k] || 0) > 0;
 
           const cell = document.createElement('button');
           cell.type = 'button';
-          cell.className = `min-h-[58px] rounded-xl border p-1 flex flex-col items-center justify-between transition active:scale-95 ${
-            isSel
-              ? 'border-[#5A4934] bg-[#F7DE9C] ring-2 ring-[#D9AE6C]'
-              : isToday
-                ? 'border-[#D9AE6C] bg-[#F4EBC1]'
-                : 'border-[#E7D9BD] bg-[#FFFDF8] hover:bg-[#F9F4DF]'
-          }`;
+          cell.className = `min-h-[68px] rounded-xl p-1 border flex flex-col justify-between text-left transition active:scale-95 ${
+            isToday ? 'ring-2 ring-[#D9AE6C] bg-[#F7DE9C]/40 border-[#D9AE6C]' : 'bg-[#FAF8EF] border-[#E7D9BD]'
+          } ${isPred ? 'predicted-period' : ''}`;
 
-          const topRow = document.createElement('div');
-          topRow.className = 'w-full flex items-center justify-between px-0.5 text-[11px] font-bold text-[#5A4934]';
-          topRow.innerHTML = `<span>${d}</span><span class="text-[10px]">${hasBday ? '🎂' : (hasTasks ? '•' : '')}</span>`;
+          let miniTags = '';
+          if (plan.charting === 'raw') miniTags += '<span class="px-1 rounded bg-[#F7DE9C] text-[#4A3728] text-[8px] font-bold">生</span>';
+          if (plan.charting === 'dead') miniTags += '<span class="px-1 rounded bg-[#F4EBC1] text-[#4A3728] text-[8px] font-bold">死</span>';
+          if (plan.gym) miniTags += '<span class="text-[9px]">🏋️</span>';
+          if (plan.yoga) miniTags += '<span class="text-[9px]">🧘</span>';
+          if (plan.satReview) miniTags += '<span class="px-1 rounded bg-[#E7D9BD] text-[#4A3728] text-[8px] font-bold">複</span>';
+          if (plan.sunPlan) miniTags += '<span class="px-1 rounded bg-[#E7D9BD] text-[#4A3728] text-[8px] font-bold">周</span>';
 
-          const badge = document.createElement('span');
-          if (code && SHIFT_INFO[code]) {
-            badge.className = `w-full text-center rounded-lg text-[11px] font-bold py-0.5 border ${SHIFT_INFO[code].cls}`;
-            badge.textContent = code;
-          } else {
-            badge.className = 'text-[10px] text-[#85725A]/45 py-0.5';
-            badge.textContent = '—';
-          }
+          let dots = '';
+          if (hasTask) dots += '<span class="w-1.5 h-1.5 rounded-full bg-[#2E7D32] inline-block"></span>';
+          if (hasBday) dots += '<span class="w-1.5 h-1.5 rounded-full bg-[#EC4899] inline-block"></span>';
+          if (hasPeriod) dots += '<span class="text-[9px] leading-none">🩸</span>';
 
-          cell.appendChild(topRow);
-          cell.appendChild(badge);
+          cell.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] font-bold ${isToday ? 'text-[#4A3728]' : 'text-[#7D6452]'}">${d}</span>
+              ${plan.sh ? `<span class="px-1 rounded text-[9px] font-bold border ${SHIFT_META[plan.sh].cls}">${plan.sh}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-0.5 my-0.5">${miniTags}</div>
+            <div class="flex items-center gap-0.5 min-h-[10px]">${dots}</div>
+          `;
+
           cell.addEventListener('click', () => {
-            shiftSelectedDate = key;
-            renderShiftCalendar();
+            selectedDate = k;
+            switchTab('today');
           });
-
           grid.appendChild(cell);
         }
+
+        if (batchPanelOpen) {
+          initBatchDraftForMonth();
+          renderBatchTapGrid();
+        }
       }
 
-      function renderBirthdayList() {
-        const container = document.getElementById('birthdayListContainer');
-        container.innerHTML = '';
+      /* ================= 渲染 TAB 3: 每月總表 ================= */
+      function renderSummary() {
+        const y = sumMonth.getFullYear(), m = sumMonth.getMonth();
+        document.getElementById('sumMonthTitle').textContent = `${y}年${m + 1}月`;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
 
-        if (state.birthdays.length === 0) {
-          container.innerHTML = '<div class="text-xs text-[#85725A] text-center py-6">尚未新增任何生日提醒</div>';
-          return;
+        let rawC = 0, deadC = 0, reviewC = 0, gymC = 0, yogaC = 0, videoC = 0, readC = 0;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const tc = getDayCompletedTradingCounts(k);
+          const h = state.habits[k] || {};
+          rawC += tc.raw;
+          deadC += tc.dead;
+          if (h.satReview) reviewC++;
+          if (h.gym) gymC++;
+          if (h.yoga) yogaC++;
+          if (h.video) videoC++;
+          if (h.reading) readC++;
         }
 
-        const sorted = [...state.birthdays]
-          .map(b => ({ ...b, daysLeft: getDaysUntilBirthday(b.month, b.day) }))
-          .sort((a, b) => a.daysLeft - b.daysLeft);
+        const tradingMins = (rawC + deadC) * 45;
+        const gymMins = gymC * 90;
+        const totalMins = tradingMins + gymMins;
 
-        sorted.forEach(b => {
-          const item = document.createElement('div');
-          item.className = 'flex items-center justify-between gap-2 rounded-xl border border-[#E7D9BD] bg-[#FFFDF8] px-3.5 py-2.5 text-sm';
+        document.getElementById('monthlyStatsGrid').innerHTML = `
+          <div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2 text-center">
+            <div class="text-[11px] font-bold text-[#7D6452]">📈 生圖</div>
+            <div class="text-base font-bold text-[#4A3728]">${rawC}</div>
+            <div class="text-[10px] text-[#7D6452]">${(rawC * 0.75).toFixed(1)}h</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2 text-center">
+            <div class="text-[11px] font-bold text-[#7D6452]">📊 死圖</div>
+            <div class="text-base font-bold text-[#4A3728]">${deadC}</div>
+            <div class="text-[10px] text-[#7D6452]">${(deadC * 0.75).toFixed(1)}h</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2 text-center">
+            <div class="text-[11px] font-bold text-[#7D6452]">🔍 複盤</div>
+            <div class="text-base font-bold text-[#4A3728]">${reviewC}</div>
+            <div class="text-[10px] text-[#7D6452]">次</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2 text-center">
+            <div class="text-[11px] font-bold text-[#7D6452]">🏋️ Gym</div>
+            <div class="text-base font-bold text-[#4A3728]">${gymC}</div>
+            <div class="text-[10px] text-[#7D6452]">${(gymC * 1.5).toFixed(1)}h</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2 text-center">
+            <div class="text-[11px] font-bold text-[#7D6452]">🧘 瑜伽</div>
+            <div class="text-base font-bold text-[#4A3728]">${yogaC}</div>
+            <div class="text-[10px] text-[#7D6452]">次</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2 text-center">
+            <div class="text-[11px] font-bold text-[#7D6452]">🎬 培訓片</div>
+            <div class="text-base font-bold text-[#4A3728]">${videoC}</div>
+            <div class="text-[10px] text-[#7D6452]">次</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8EF] border border-[#E7D9BD] p-2 text-center">
+            <div class="text-[11px] font-bold text-[#7D6452]">📖 閱讀</div>
+            <div class="text-base font-bold text-[#4A3728]">${readC}</div>
+            <div class="text-[10px] text-[#7D6452]">次</div>
+          </div>
+        `;
 
-          const left = document.createElement('div');
-          left.className = 'flex items-center gap-2.5 min-w-0 flex-wrap';
-          left.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#F9F4DF] text-[#5A4934] border border-[#E7D9BD]">${b.month}月${b.day}日</span>`;
+        document.getElementById('timeCompareText').textContent = `交易 ${(tradingMins / 60).toFixed(1)}h vs Gym ${(gymMins / 60).toFixed(1)}h`;
+        const tPct = totalMins > 0 ? (tradingMins / totalMins) * 100 : 50;
+        document.getElementById('compareTradingBar').style.width = `${tPct}%`;
+        document.getElementById('compareGymBar').style.width = `${100 - tPct}%`;
 
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'font-bold text-[#5A4934] truncate';
-          nameSpan.textContent = b.name;
-          left.appendChild(nameSpan);
+        // 每週達標表（所有與本月重疊的週日～週六）
+        const firstKey = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+        const lastKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+        let ws = getWeekStartSunday(firstKey);
+        const tbodyW = document.getElementById('weeklyQuotaTableBody');
+        tbodyW.innerHTML = '';
+        let passCount = 0, failCount = 0;
 
-          const countdownSpan = document.createElement('span');
-          countdownSpan.className = b.daysLeft === 0
-            ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F7DE9C] text-[#5A4934] border border-[#D9AE6C]'
-            : 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF8EF] text-[#85725A] border border-[#E7D9BD]';
-          countdownSpan.textContent = b.daysLeft === 0 ? '就是今天！🎉' : `還有 ${b.daysLeft} 天`;
-          left.appendChild(countdownSpan);
+        while (ws <= lastKey) {
+          const wp = computeWeekPlan(ws);
+          let doneC = 0;
+          wp.days.forEach(k => { doneC += getDayCompletedTradingCounts(k).total; });
+          const pass = doneC >= wp.quota;
+          if (pass) passCount++; else failCount++;
+          const we = addDays(ws, 6);
 
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'text-xs font-bold text-[#B85C38] hover:underline px-2 py-1 shrink-0';
-          delBtn.textContent = '刪除';
-          delBtn.addEventListener('click', () => {
-            state.birthdays = state.birthdays.filter(x => x.id !== b.id);
-            saveState();
-            renderBirthdayList();
-            renderHeader();
-            showToast(`已刪除 ${b.name} 的生日提醒`);
-          });
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-1.5 pr-2 font-medium text-[#4A3728] whitespace-nowrap">${shortMD(ws)}–${shortMD(we)}</td>
+            <td class="py-1.5 px-1 text-center text-[#7D6452]">${wp.aCount}日</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[#4A3728]">${wp.quota}次</td>
+            <td class="py-1.5 px-1 text-center font-bold text-[#4A3728]">${doneC}次</td>
+            <td class="py-1.5 pl-1 text-right font-bold ${pass ? 'text-[#276749]' : 'text-[#9B1C1C]'}">${pass ? '✅ 達標' : '❌ 不達標'}</td>
+          `;
+          tbodyW.appendChild(tr);
+          ws = addDays(ws, 7);
+        }
+        document.getElementById('weeklyAttainmentSummary').textContent = `本月達標 ${passCount} 週 / 不達標 ${failCount} 週`;
 
-          item.appendChild(left);
-          item.appendChild(delBtn);
-          container.appendChild(item);
+        // 篩選按鈕樣式
+        document.querySelectorAll('.sum-filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === summaryFilter;
+          btn.className = active
+            ? 'sum-filter-btn min-h-[28px] px-2.5 rounded-lg text-[11px] font-bold border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728]'
+            : 'sum-filter-btn min-h-[28px] px-2.5 rounded-lg text-[11px] font-bold border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452]';
         });
+
+        // 每月行程總表
+        const tbodyD = document.getElementById('monthlyDetailTableBody');
+        tbodyD.innerHTML = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const dayTasks = state.tasks.filter(t => t.date === k);
+          if (summaryFilter === 'hasTask' && !dayTasks.length) continue;
+          if (summaryFilter === 'incomplete' && !dayTasks.some(t => !t.done)) continue;
+
+          const sh = state.shifts[k] || '-';
+          const sl = getSleepInfo(k);
+          const flow = state.periods[k] || 0;
+          const tc = getDayCompletedTradingCounts(k);
+          const h = state.habits[k] || {};
+
+          const doneTags = [];
+          if (tc.raw > 0) doneTags.push(`生圖×${tc.raw}`);
+          if (tc.dead > 0) doneTags.push(`死圖×${tc.dead}`);
+          if (h.satReview) doneTags.push('複盤');
+          if (h.sunPlan) doneTags.push('周部署');
+          if (h.gym) doneTags.push('Gym');
+          if (h.yoga) doneTags.push('瑜伽');
+          if (h.video) doneTags.push('培訓片');
+          if (h.reading) doneTags.push('閱讀');
+          if (state.outings[k]) doneTags.push('🥂出街');
+
+          const taskHtml = dayTasks.length
+            ? dayTasks.map(t => `<div class="${t.done ? 'line-through text-[#7D6452]' : 'text-[#4A3728]'}">${t.done ? '☑' : '☐'} ${t.time ? t.time + ' ' : ''}${escapeHtml(t.text)}</div>`).join('')
+            : '<span class="text-[#7D6452]/50">—</span>';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-1.5 pr-1.5 font-bold text-[#4A3728] whitespace-nowrap">${m + 1}/${d}</td>
+            <td class="py-1.5 px-1 text-center font-bold">${sh}</td>
+            <td class="py-1.5 px-1 text-center ${sl.isFatigue ? 'text-[#9B1C1C] font-bold' : 'text-[#7D6452]'}">${sl.hasValid ? sl.total.toFixed(1) + 'h' : '-'}</td>
+            <td class="py-1.5 px-1 text-center">${flow > 0 ? '🩸'.repeat(flow) : '-'}</td>
+            <td class="py-1.5 px-1.5 text-[#4A3728]">${doneTags.join('、') || '<span class="text-[#7D6452]/50">—</span>'}</td>
+            <td class="py-1.5 pl-1.5">${taskHtml}</td>
+          `;
+          tbodyD.appendChild(tr);
+        }
       }
 
-      function renderAll() {
-        renderHeader();
-        renderDailyStickyNote();
-        renderSchedule();
-        if (activeTab === 'shifts') renderShiftCalendar();
-        if (activeTab === 'birthdays') renderBirthdayList();
+      /* ================= 渲染 TAB 4: 設定 ================= */
+      function renderSettings() {
+        document.getElementById('ntfyTopicInput').value = state.settings.ntfyTopic || '';
+        document.getElementById('gistTokenInput').value = state.settings.gistToken || '';
+        document.getElementById('gistIdInput').value = state.settings.gistId || '';
+        document.getElementById('sleepThresholdInput').value = state.settings.sleepThreshold ?? 5.5;
+        document.getElementById('cycleLengthInput').value = state.settings.cycleLength ?? 28;
+        document.getElementById('periodLengthInput').value = state.settings.periodLength ?? 5;
+
+        const bList = document.getElementById('birthdayList');
+        bList.innerHTML = '';
+        if (!state.birthdays.length) {
+          bList.innerHTML = '<div class="text-xs text-[#7D6452]">暫未新增生日提醒</div>';
+        } else {
+          state.birthdays.forEach(b => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between bg-[#FAF8EF] border border-[#E7D9BD] rounded-xl px-3 py-1.5 text-xs';
+            row.innerHTML = `
+              <span class="font-bold text-[#4A3728]">🎂 ${b.mmdd} — ${escapeHtml(b.name)}</span>
+              <button type="button" data-del-bday="${b.id}" class="text-[#7D6452] font-bold px-1.5">✕</button>
+            `;
+            bList.appendChild(row);
+          });
+          bList.querySelectorAll('[data-del-bday]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.birthdays = state.birthdays.filter(x => x.id !== btn.dataset.delBday);
+              saveState();
+              renderSettings();
+            });
+          });
+        }
       }
 
-      // ==========================================
-      // 9. 事件綁定與字體即時預覽
-      // ==========================================
-      function openEditTaskModal(task) {
-        editingTaskId = task.id;
-        document.getElementById('editTitleInput').value = task.title;
-        document.getElementById('editDateInput').value = task.date;
-        document.getElementById('editPrioritySelect').value = task.priority || 'medium';
-        document.getElementById('editTimeInput').value = task.time || '';
+      /* ================= 修改行程 Modal ================= */
+      let editingTaskId = null;
+      let editingPrio = 'medium';
+
+      function openEditTaskModal(id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        editingTaskId = id;
+        editingPrio = t.priority || 'medium';
+        document.getElementById('editTaskText').value = t.text;
+        document.getElementById('editTaskTime').value = t.time || '';
+        renderEditPrioBtns();
         document.getElementById('editTaskModal').classList.remove('hidden');
       }
 
-      function openSettingsModal() {
-        document.getElementById('ghTokenInput').value = secrets.githubToken || '';
-        document.getElementById('ghGistIdInput').value = secrets.gistId || '';
-        document.getElementById('ntfyTopicInput').value = secrets.ntfyTopic || '';
-        document.getElementById('autoPushCheckbox').checked = Boolean(secrets.autoPush);
-        updateSyncUI();
-        document.getElementById('settingsModal').classList.remove('hidden');
+      function renderEditPrioBtns() {
+        document.querySelectorAll('.eprio-btn').forEach(btn => {
+          const active = btn.dataset.eprio === editingPrio;
+          btn.className = active
+            ? 'eprio-btn flex-1 min-h-[34px] rounded-xl border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728] text-xs font-bold'
+            : 'eprio-btn flex-1 min-h-[34px] rounded-xl border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452] text-xs font-bold';
+        });
       }
 
-      // 初始化生日選單
-      (function initBirthdaySelects() {
-        const mSel = document.getElementById('bdayMonthSelect');
-        const dSel = document.getElementById('bdayDaySelect');
-        for (let m = 1; m <= 12; m++) {
-          const opt = document.createElement('option');
-          opt.value = m; opt.textContent = `${m} 月`;
-          mSel.appendChild(opt);
+      /* ================= ntfy & GitHub Gist ================= */
+      async function sendNtfyNotification(title, message) {
+        const topic = (state.settings.ntfyTopic || '').trim();
+        if (!topic) {
+          showToast('請先在「⚙️ 設定」填寫 ntfy 頻道名');
+          return;
         }
-        for (let d = 1; d <= 31; d++) {
-          const opt = document.createElement('option');
-          opt.value = d; opt.textContent = `${d} 日`;
-          dSel.appendChild(opt);
+        try {
+          const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+            method: 'POST',
+            headers: { 'Title': title },
+            body: message
+          });
+          if (res.ok) showToast('已發送 ntfy 推播通知 🔔');
+          else showToast('推播失敗，請檢查頻道名');
+        } catch (e) {
+          showToast('網路連線失敗，無法發送推播');
         }
-      })();
+      }
 
-      // 分頁切換
-      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+      async function uploadToGist() {
+        const token = (state.settings.gistToken || '').trim();
+        const gistId = (state.settings.gistId || '').trim();
+        if (!token) {
+          showToast('請先填寫 GitHub Token');
+          return;
+        }
+        try {
+          const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists';
+          const method = gistId ? 'PATCH' : 'POST';
+          const res = await fetch(url, {
+            method,
+            headers: {
+              'Authorization': `token ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              description: 'Daily Schedule Backup',
+              public: false,
+              files: { 'daily_schedule_data.json': { content: JSON.stringify(state, null, 2) } }
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.id) {
+            state.settings.gistId = data.id;
+            saveState();
+            renderSettings();
+            showToast('雲端上傳成功 ☁️');
+          } else {
+            showToast('上傳失敗：' + (data.message || '請檢查 Token'));
+          }
+        } catch (e) {
+          showToast('上傳發生錯誤');
+        }
+      }
+
+      async function downloadFromGist() {
+        const token = (state.settings.gistToken || '').trim();
+        const gistId = (state.settings.gistId || '').trim();
+        if (!token || !gistId) {
+          showToast('請填寫 Token 與 Gist ID');
+          return;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+            headers: { 'Authorization': `token ${token}` }
+          });
+          const data = await res.json();
+          const content = data?.files?.['daily_schedule_data.json']?.content;
+          if (res.ok && content) {
+            const parsed = JSON.parse(content);
+            state = { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}), token, gistId } };
+            saveState();
+            renderToday();
+            renderSettings();
+            showToast('已從雲端還原資料 ✅');
+          } else {
+            showToast('還原失敗，找不到備份檔');
+          }
+        } catch (e) {
+          showToast('還原發生錯誤');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ================= 分頁切換與事件綁定 ================= */
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        if (tabName === 'today') renderToday();
+        if (tabName === 'calendar') renderCalendar();
+        if (tabName === 'summary') renderSummary();
+        if (tabName === 'settings') renderSettings();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // 點擊頂部班別 Pill 跳轉到班表設定
-      document.getElementById('headerShiftPill').addEventListener('click', () => {
-        shiftSelectedDate = currentDate;
-        shiftCalendarMonth = parseDateKey(currentDate);
-        switchTab('shifts');
+      // 今日頁面事件
+      document.getElementById('prevDayBtn').addEventListener('click', () => { selectedDate = addDays(selectedDate, -1); quoteOffset = 0; renderToday(); });
+      document.getElementById('nextDayBtn').addEventListener('click', () => { selectedDate = addDays(selectedDate, 1); quoteOffset = 0; renderToday(); });
+      document.getElementById('goTodayBtn').addEventListener('click', () => { selectedDate = todayKey; quoteOffset = 0; renderToday(); });
+      document.getElementById('jumpRosterBtn').addEventListener('click', () => {
+        batchPanelOpen = true;
+        document.getElementById('batchRosterPanel').classList.remove('hidden');
+        document.getElementById('toggleBatchPanelBtn').textContent = '收合輸入';
+        switchTab('calendar');
       });
 
-      // 新增隨手記行程（支援多行貼上）
-      function handleAddTask() {
-        const inputEl = document.getElementById('freeTextInput');
-        const lines = inputEl.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        if (lines.length === 0) {
-          showToast('請輸入待辦事項內容');
-          inputEl.focus();
-          return;
-        }
-
-        const addedTasks = [];
-        lines.forEach(line => {
-          const parsed = parseSingleLineTask(line, currentDate);
-          const newTask = {
-            id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            date: parsed.date,
-            title: parsed.title,
-            priority: selectedPriority,
-            time: parsed.time,
-            completed: false,
-            completedDate: null
-          };
-          state.tasks.push(newTask);
-          addedTasks.push(newTask);
-        });
-
-        inputEl.value = '';
+      document.getElementById('outingToggleBtn').addEventListener('click', () => {
+        if (state.outings[selectedDate]) delete state.outings[selectedDate];
+        else state.outings[selectedDate] = true;
         saveState();
-        renderAll();
-
-        if (secrets.autoPush && secrets.ntfyTopic.trim()) {
-          addedTasks.forEach(t => {
-            if (t.time) schedulePushForTask(t, true);
-          });
-        }
-
-        if (addedTasks.length === 1) {
-          const t = addedTasks[0];
-          const timeNote = t.time ? `（${t.time}）` : '';
-          showToast(`已加入 ${formatMonthDayZh(t.date)}：${t.title}${timeNote}`);
-        } else {
-          showToast(`已一次加入 ${addedTasks.length} 項行程！`);
-        }
-      }
-
-      document.getElementById('addTaskBtn').addEventListener('click', handleAddTask);
-      document.getElementById('freeTextInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          handleAddTask();
-        }
+        renderToday();
       });
 
-      // 重要程度按鈕
-      document.querySelectorAll('.prio-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedPriority = btn.dataset.prio;
-          document.querySelectorAll('.prio-pill').forEach(b => {
-            const p = b.dataset.prio;
-            if (p === selectedPriority) {
-              if (p === 'high') b.className = 'prio-pill min-h-[42px] rounded-xl border-2 border-[#B85C38] bg-[#FBEAE2] text-xs font-bold text-[#B85C38] active:scale-95 transition';
-              else if (p === 'medium') b.className = 'prio-pill min-h-[42px] rounded-xl border-2 border-[#D9AE6C] bg-[#F7DE9C] text-xs font-bold text-[#4A3928] active:scale-95 transition';
-              else b.className = 'prio-pill min-h-[42px] rounded-xl border-2 border-[#556B4B] bg-[#EEF2E6] text-xs font-bold text-[#556B4B] active:scale-95 transition';
-            } else {
-              b.className = 'prio-pill min-h-[42px] rounded-xl border border-[#E7D9BD] bg-[#F9F4DF] text-xs font-bold text-[#85725A] hover:bg-[#F4EBC1] active:scale-95 transition';
-            }
-          });
-        });
-      });
-
-      // 便利貼換一句
       document.getElementById('shuffleQuoteBtn').addEventListener('click', () => {
-        const cur = sessionQuoteOverrides[currentDate] !== undefined
-          ? sessionQuoteOverrides[currentDate]
-          : getDeterministicQuoteIndex(currentDate);
-        let next = Math.floor(Math.random() * DAILY_QUOTES.length);
-        if (next === cur) next = (next + 1) % DAILY_QUOTES.length;
-        sessionQuoteOverrides[currentDate] = next;
-        renderDailyStickyNote();
+        quoteOffset += Math.floor(Math.random() * 19) + 1;
+        renderDailyQuote();
       });
 
-      // 日期導覽
-      document.getElementById('prevDayBtn').addEventListener('click', () => {
-        currentDate = addDays(currentDate, -1);
-        renderAll();
-      });
-      document.getElementById('nextDayBtn').addEventListener('click', () => {
-        currentDate = addDays(currentDate, 1);
-        renderAll();
-      });
-      document.getElementById('todayBtn').addEventListener('click', () => {
-        currentDate = todayKey;
-        renderAll();
-      });
-      document.getElementById('hiddenDatePicker').addEventListener('change', (e) => {
-        if (e.target.value) {
-          currentDate = e.target.value;
-          renderAll();
+      document.getElementById('addSleepSegBtn').addEventListener('click', () => {
+        if (!state.sleep[selectedDate] || !state.sleep[selectedDate].length) {
+          state.sleep[selectedDate] = [{ start: '', end: '' }];
         }
+        state.sleep[selectedDate].push({ start: '', end: '' });
+        saveState();
+        renderSleepClock();
       });
 
-      // 班表互動
-      document.getElementById('calPrevMonthBtn').addEventListener('click', () => {
-        shiftCalendarMonth.setMonth(shiftCalendarMonth.getMonth() - 1);
-        renderShiftCalendar();
-      });
-      document.getElementById('calNextMonthBtn').addEventListener('click', () => {
-        shiftCalendarMonth.setMonth(shiftCalendarMonth.getMonth() + 1);
-        renderShiftCalendar();
-      });
-      document.getElementById('jumpToShiftDateBtn').addEventListener('click', () => {
-        currentDate = shiftSelectedDate;
-        switchTab('schedule');
-        renderAll();
-      });
-      document.querySelectorAll('.shift-pick-btn').forEach(btn => {
+      document.querySelectorAll('.period-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const code = btn.dataset.shift;
-          if (code) state.shifts[shiftSelectedDate] = code;
-          else delete state.shifts[shiftSelectedDate];
+          const val = Number(btn.dataset.flow);
+          if (val === 0) delete state.periods[selectedDate];
+          else state.periods[selectedDate] = val;
           saveState();
-          renderShiftCalendar();
-          renderHeader();
+          renderToday();
         });
       });
 
-      // 生日新增
-      document.getElementById('addBdayBtn').addEventListener('click', () => {
-        const nameInput = document.getElementById('bdayNameInput');
-        const name = nameInput.value.trim();
-        if (!name) { showToast('請輸入壽星姓名'); return; }
-        const month = parseInt(document.getElementById('bdayMonthSelect').value, 10);
-        const day = parseInt(document.getElementById('bdayDaySelect').value, 10);
-        state.birthdays.push({ id: 'b-' + Date.now(), name, month, day });
-        nameInput.value = '';
-        saveState();
-        renderBirthdayList();
-        renderHeader();
-        showToast(`🎂 已加入 ${name}（${month}月${day}日）`);
+      document.querySelectorAll('.extra-habit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.extra;
+          if (!state.habits[selectedDate]) state.habits[selectedDate] = {};
+          state.habits[selectedDate][k] = !state.habits[selectedDate][k];
+          saveState();
+          renderToday();
+        });
       });
 
-      // 修改行程 Modal
+      document.getElementById('addBonusRawBtn').addEventListener('click', () => {
+        if (!state.habits[selectedDate]) state.habits[selectedDate] = {};
+        state.habits[selectedDate].bonusRaw = (state.habits[selectedDate].bonusRaw || 0) + 1;
+        saveState();
+        renderToday();
+        showToast('已記錄加練生圖 45m');
+      });
+
+      document.getElementById('addBonusDeadBtn').addEventListener('click', () => {
+        if (!state.habits[selectedDate]) state.habits[selectedDate] = {};
+        state.habits[selectedDate].bonusDead = (state.habits[selectedDate].bonusDead || 0) + 1;
+        saveState();
+        renderToday();
+        showToast('已記錄加練死圖 45m');
+      });
+
+      document.querySelectorAll('.prio-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPrio = btn.dataset.prio;
+          renderPriorityButtons();
+        });
+      });
+
+      document.getElementById('addTaskBtn').addEventListener('click', () => {
+        const input = document.getElementById('quickTaskInput');
+        const lines = input.value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        let added = 0;
+        lines.forEach(line => {
+          const item = parseQuickLine(line, selectedDate);
+          if (item) {
+            state.tasks.push(item);
+            added++;
+          }
+        });
+        input.value = '';
+        saveState();
+        renderTodayTasks();
+        if (added > 0) showToast(`已新增 ${added} 項行程`);
+      });
+
+      // 修改 Modal 事件
+      document.querySelectorAll('.eprio-btn').forEach(btn => {
+        btn.addEventListener('click', () => { editingPrio = btn.dataset.eprio; renderEditPrioBtns(); });
+      });
       document.getElementById('clearEditTimeBtn').addEventListener('click', () => {
-        document.getElementById('editTimeInput').value = '';
+        document.getElementById('editTaskTime').value = '';
+      });
+      document.getElementById('cancelEditTaskBtn').addEventListener('click', () => {
+        document.getElementById('editTaskModal').classList.add('hidden');
       });
       document.getElementById('saveEditTaskBtn').addEventListener('click', () => {
-        if (!editingTaskId) return;
-        const task = state.tasks.find(t => t.id === editingTaskId);
-        if (!task) return;
-        const title = document.getElementById('editTitleInput').value.trim();
-        if (!title) { showToast('事項內容不能為空'); return; }
-        task.title = title;
-        task.date = document.getElementById('editDateInput').value || task.date;
-        task.priority = document.getElementById('editPrioritySelect').value;
-        task.time = document.getElementById('editTimeInput').value || '';
-        editingTaskId = null;
+        const t = state.tasks.find(x => x.id === editingTaskId);
+        if (t) {
+          t.text = document.getElementById('editTaskText').value.trim() || t.text;
+          t.time = document.getElementById('editTaskTime').value || '';
+          t.priority = editingPrio;
+          saveState();
+          renderTodayTasks();
+        }
         document.getElementById('editTaskModal').classList.add('hidden');
+      });
+
+      // 月曆與批次更表事件
+      document.getElementById('calPrevMonthBtn').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderCalendar(); });
+      document.getElementById('calNextMonthBtn').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCalendar(); });
+
+      document.getElementById('toggleBatchPanelBtn').addEventListener('click', () => {
+        batchPanelOpen = !batchPanelOpen;
+        document.getElementById('batchRosterPanel').classList.toggle('hidden', !batchPanelOpen);
+        document.getElementById('toggleBatchPanelBtn').textContent = batchPanelOpen ? '收合輸入' : '展開輸入';
+        if (batchPanelOpen) {
+          initBatchDraftForMonth();
+          updateBatchModeUI();
+          renderBatchTapGrid();
+        }
+      });
+
+      function updateBatchModeUI() {
+        document.getElementById('batchTapSection').classList.toggle('hidden', batchMode !== 'tap');
+        document.getElementById('batchTextSection').classList.toggle('hidden', batchMode !== 'text');
+        document.getElementById('batchModeTapBtn').className = batchMode === 'tap'
+          ? 'min-h-[32px] px-3 rounded-xl text-xs font-bold border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728]'
+          : 'min-h-[32px] px-3 rounded-xl text-xs font-bold border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452]';
+        document.getElementById('batchModeTextBtn').className = batchMode === 'text'
+          ? 'min-h-[32px] px-3 rounded-xl text-xs font-bold border border-[#D9AE6C] bg-[#F7DE9C] text-[#4A3728]'
+          : 'min-h-[32px] px-3 rounded-xl text-xs font-bold border border-[#E7D9BD] bg-[#FAF8EF] text-[#7D6452]';
+      }
+
+      document.getElementById('batchModeTapBtn').addEventListener('click', () => { batchMode = 'tap'; updateBatchModeUI(); });
+      document.getElementById('batchModeTextBtn').addEventListener('click', () => { batchMode = 'text'; updateBatchModeUI(); });
+
+      document.querySelectorAll('.batch-key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const y = calMonth.getFullYear(), m = calMonth.getMonth();
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(batchCursorDay).padStart(2, '0')}`;
+          batchDraft[k] = btn.dataset.bshift;
+          if (batchCursorDay < daysInMonth) batchCursorDay++;
+          renderBatchTapGrid();
+        });
+      });
+
+      document.getElementById('fillDemoRosterBtn').addEventListener('click', () => {
+        const pattern = ['O', 'A', 'A', 'A', 'P', 'N', 'O', 'O', 'P', 'A', 'O', 'N', 'O', 'O'];
+        const y = calMonth.getFullYear(), m = calMonth.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const arr = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const sh = pattern[(d - 1) % pattern.length];
+          batchDraft[k] = sh;
+          arr.push(sh);
+        }
+        document.getElementById('batchRosterTextarea').value = arr.join(' ');
+        renderBatchTapGrid();
+        showToast('已填入示範更表，請按儲存');
+      });
+
+      document.getElementById('saveBatchRosterBtn').addEventListener('click', () => {
+        const y = calMonth.getFullYear(), m = calMonth.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        if (batchMode === 'text') {
+          const rawTxt = document.getElementById('batchRosterTextarea').value.toUpperCase();
+          let tokens = rawTxt.split(/[\s,，、/\n]+/).filter(Boolean);
+          if (tokens.length === 1 && tokens[0].length > 1) tokens = tokens[0].split('');
+          for (let d = 1; d <= daysInMonth; d++) {
+            const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const tok = tokens[d - 1] || '';
+            if (VALID_SHIFTS.has(tok)) state.shifts[k] = tok;
+            else delete state.shifts[k];
+          }
+        } else {
+          for (let d = 1; d <= daysInMonth; d++) {
+            const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            if (VALID_SHIFTS.has(batchDraft[k])) state.shifts[k] = batchDraft[k];
+            else delete state.shifts[k];
+          }
+        }
+
         saveState();
-        renderAll();
-        showToast('已更新行程');
+        renderCalendar();
+        showToast('已儲存本月更表並完成自動編排 ✨');
       });
 
-      // 頂部同步與設定
-      document.getElementById('openSettingsModalBtn').addEventListener('click', openSettingsModal);
-      document.getElementById('syncQuickBtn').addEventListener('click', () => {
-        if (!secrets.githubToken.trim()) openSettingsModal();
-        else syncWithGitHub({ silent: false });
+      // 總表事件
+      document.getElementById('sumPrevMonthBtn').addEventListener('click', () => { sumMonth.setMonth(sumMonth.getMonth() - 1); renderSummary(); });
+      document.getElementById('sumNextMonthBtn').addEventListener('click', () => { sumMonth.setMonth(sumMonth.getMonth() + 1); renderSummary(); });
+      document.querySelectorAll('.sum-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => { summaryFilter = btn.dataset.filter; renderSummary(); });
       });
 
-      // 本機字體即時預覽（FontFace API）
-      document.getElementById('fontFileInput').addEventListener('change', async (e) => {
+      // 設定頁面事件
+      document.getElementById('saveNtfyBtn').addEventListener('click', () => {
+        state.settings.ntfyTopic = document.getElementById('ntfyTopicInput').value.trim();
+        saveState();
+        showToast('已儲存 ntfy 頻道');
+      });
+      document.getElementById('testNtfyBtn').addEventListener('click', () => {
+        state.settings.ntfyTopic = document.getElementById('ntfyTopicInput').value.trim();
+        saveState();
+        sendNtfyNotification('Daily Schedule 測試', '恭喜！你的 iPhone 已成功連接 ntfy 推播通知 🎉');
+      });
+      document.getElementById('sendPeriodNtfyBtn').addEventListener('click', () => {
+        const pred = getPeriodPrediction();
+        if (!pred) { showToast('尚未有月經紀錄可預測'); return; }
+        sendNtfyNotification('🩸 經期預測提醒', `預計下次來經日期：${pred.nextStart}（平均週期 ${pred.avgCycle} 天）`);
+      });
+
+      document.getElementById('saveGistCfgBtn').addEventListener('click', () => {
+        state.settings.gistToken = document.getElementById('gistTokenInput').value.trim();
+        state.settings.gistId = document.getElementById('gistIdInput').value.trim();
+        saveState();
+        showToast('已儲存 Gist 設定');
+      });
+      document.getElementById('uploadGistBtn').addEventListener('click', () => {
+        state.settings.gistToken = document.getElementById('gistTokenInput').value.trim();
+        state.settings.gistId = document.getElementById('gistIdInput').value.trim();
+        saveState();
+        uploadToGist();
+      });
+      document.getElementById('downloadGistBtn').addEventListener('click', () => {
+        state.settings.gistToken = document.getElementById('gistTokenInput').value.trim();
+        state.settings.gistId = document.getElementById('gistIdInput').value.trim();
+        saveState();
+        downloadFromGist();
+      });
+
+      document.getElementById('saveRulesBtn').addEventListener('click', () => {
+        state.settings.sleepThreshold = parseFloat(document.getElementById('sleepThresholdInput').value) || 5.5;
+        state.settings.cycleLength = parseInt(document.getElementById('cycleLengthInput').value, 10) || 28;
+        state.settings.periodLength = parseInt(document.getElementById('periodLengthInput').value, 10) || 5;
+        saveState();
+        showToast('已儲存睡眠與經期規則');
+      });
+
+      document.getElementById('addBdayBtn').addEventListener('click', () => {
+        const rawDate = document.getElementById('bdayDateInput').value.trim();
+        const name = document.getElementById('bdayNameInput').value.trim();
+        const m = rawDate.match(/^(\d{1,2})\/(\d{1,2})$/);
+        if (!m || !name) { showToast('請輸入正確格式如 12/25 與名稱'); return; }
+        const mmdd = `${String(Number(m[1])).padStart(2, '0')}/${String(Number(m[2])).padStart(2, '0')}`;
+        state.birthdays.push({ id: 'b_' + Date.now(), mmdd, name });
+        document.getElementById('bdayDateInput').value = '';
+        document.getElementById('bdayNameInput').value = '';
+        saveState();
+        renderSettings();
+        showToast('已新增生日提醒 🎂');
+      });
+
+      document.getElementById('localFontInput').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        try {
-          const buffer = await file.arrayBuffer();
-          const font = new FontFace('MaokenAssortedSansTC', buffer);
-          await font.load();
-          document.fonts.add(font);
-          document.getElementById('fontStatusBadge').textContent = '已套用：' + file.name;
-          showToast('🔤 已即時套用字體：' + file.name);
-        } catch (err) {
-          showToast('❌ 字體載入失敗，請確認係有效的 .ttf / .otf / .woff2 檔案');
-        }
-        e.target.value = '';
+        const url = URL.createObjectURL(file);
+        const fontFace = new FontFace('PreviewCustomFont', `url(${url})`);
+        fontFace.load().then(loaded => {
+          document.fonts.add(loaded);
+          document.body.style.fontFamily = `'PreviewCustomFont', 'MaokenAssortedSansTC', sans-serif`;
+          showToast('已套用本機字體預覽 ✨');
+        }).catch(() => showToast('字體載入失敗'));
       });
 
-      // 設定 Modal 同步與推播
-      document.getElementById('syncNowBtn').addEventListener('click', () => {
-        secrets.githubToken = document.getElementById('ghTokenInput').value.trim();
-        secrets.gistId = document.getElementById('ghGistIdInput').value.trim();
-        secrets.ntfyTopic = document.getElementById('ntfyTopicInput').value.trim().replace(/\s+/g, '-');
-        secrets.autoPush = document.getElementById('autoPushCheckbox').checked;
-        saveSecrets();
-        updateSyncUI();
-        if (!secrets.githubToken) { showToast('已儲存設定'); return; }
-        syncWithGitHub({ silent: false });
-      });
-      document.getElementById('pullCloudBtn').addEventListener('click', () => {
-        secrets.githubToken = document.getElementById('ghTokenInput').value.trim();
-        secrets.gistId = document.getElementById('ghGistIdInput').value.trim();
-        saveSecrets();
-        if (!secrets.githubToken) { showToast('請先輸入 GitHub Token'); return; }
-        syncWithGitHub({ silent: false, pullOnly: true });
-      });
-      document.getElementById('ntfyTopicInput').addEventListener('change', (e) => {
-        secrets.ntfyTopic = e.target.value.trim().replace(/\s+/g, '-');
-        saveSecrets();
-      });
-      document.getElementById('autoPushCheckbox').addEventListener('change', (e) => {
-        secrets.autoPush = e.target.checked;
-        saveSecrets();
-      });
-      document.getElementById('testNtfyBtn').addEventListener('click', async () => {
-        const topic = document.getElementById('ntfyTopicInput').value.trim().replace(/\s+/g, '-');
-        if (!topic) { showToast('請先輸入 ntfy 頻道名稱'); return; }
-        secrets.ntfyTopic = topic;
-        saveSecrets();
-        const ok = await sendNtfyPush({
-          title: '🎉 Daily Schedule 測試通知',
-          message: '連線成功！之後你的 iPhone 鎖屏也能準時收到提醒。'
-        });
-        if (ok) showToast('✅ 已發送測試通知，請查看 iPhone 通知欄！');
-      });
-
-      // 匯出與匯入備份
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = `daily-schedule-backup-${todayKey}.json`;
-        document.body.appendChild(a);
+        a.href = URL.createObjectURL(blob);
+        a.download = `daily_schedule_backup_${todayKey}.json`;
         a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('💾 已匯出備份檔 (.json)');
+        showToast('已匯出 JSON 備份檔');
       });
+
       document.getElementById('importJsonInput').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const parsed = JSON.parse(String(reader.result || ''));
-            if (!Array.isArray(parsed.tasks)) throw new Error('無效格式');
-            state = {
-              updatedAt: Date.now(),
-              tasks: parsed.tasks,
-              shifts: parsed.shifts || {},
-              birthdays: Array.isArray(parsed.birthdays) ? parsed.birthdays : []
-            };
+            const parsed = JSON.parse(reader.result);
+            state = { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
             saveState();
-            renderAll();
-            showToast('✅ 已成功從備份檔還原資料！');
+            renderToday();
+            renderSettings();
+            showToast('已成功匯入備份檔 ✅');
           } catch (err) {
-            showToast('❌ 備份檔案格式不正確');
+            showToast('備份檔格式錯誤');
           }
         };
         reader.readAsText(file);
-        e.target.value = '';
       });
 
-      // 關閉 Modal
-      document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.closeModal;
-          document.getElementById(id).classList.add('hidden');
-          if (id === 'editTaskModal') editingTaskId = null;
-        });
-      });
-
-      // 初始渲染
-      renderAll();
-      if (secrets.githubToken.trim()) {
-        syncWithGitHub({ silent: true });
-      }
+      // 初始化
+      updateTimerUI();
+      renderToday();
     })();
   </script>
 </body>
