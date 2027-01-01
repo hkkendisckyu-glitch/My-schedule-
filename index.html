@@ -2029,20 +2029,17 @@
           showToast('請先在「⚙️ 設定」填寫 ntfy 頻道名');
           return;
         }
-        // iOS Safari 的 fetch headers 僅允許純 ASCII 字元，中文與 Emoji 留在 body
-        const safeTitle = String(title || 'Daily Schedule').replace(/[^\x20-\x7E]/g, '').trim() || 'Daily Schedule';
+        // 移走自訂 headers 改用網址參數，避免觸發 iOS Safari CORS 預檢攔截
+        const safeTitle = encodeURIComponent(String(title || 'Daily Schedule'));
         try {
-          const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+          const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}?title=${safeTitle}`, {
             method: 'POST',
-            headers: {
-              'Title': safeTitle
-            },
             body: message
           });
           if (res.ok) showToast('已發送 ntfy 推播通知 🔔');
           else showToast(`推播失敗（狀態碼 ${res.status}），請檢查頻道名`);
         } catch (e) {
-          showToast('網路連線失敗，無法發送推播');
+          showToast('網路連線失敗：' + (e && e.message ? e.message : '無法發送推播'));
         }
       }
 
