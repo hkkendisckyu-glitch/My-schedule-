@@ -2029,17 +2029,23 @@
           showToast('請先在「⚙️ 設定」填寫 ntfy 頻道名');
           return;
         }
-        // 移走自訂 headers 改用網址參數，避免觸發 iOS Safari CORS 預檢攔截
         const safeTitle = encodeURIComponent(String(title || 'Daily Schedule'));
+        const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${safeTitle}`;
         try {
-          const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}?title=${safeTitle}`, {
+          // 使用 mode: 'no-cors' 徹底繞過 iOS Safari / PWA 跨域攔截（Load failed）
+          await fetch(url, {
             method: 'POST',
+            mode: 'no-cors',
             body: message
           });
-          if (res.ok) showToast('已發送 ntfy 推播通知 🔔');
-          else showToast(`推播失敗（狀態碼 ${res.status}），請檢查頻道名`);
+          showToast('已送出 ntfy 推播請求 🔔（請查看手機通知）');
         } catch (e) {
-          showToast('網路連線失敗：' + (e && e.message ? e.message : '無法發送推播'));
+          // 備援：若仍被攔截，改用 sendBeacon 發送
+          if (navigator.sendBeacon && navigator.sendBeacon(url, message)) {
+            showToast('已送出 ntfy 推播請求 🔔（請查看手機通知）');
+          } else {
+            showToast('網路連線失敗：' + (e && e.message ? e.message : '無法發送推播'));
+          }
         }
       }
 
